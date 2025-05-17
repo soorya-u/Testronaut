@@ -1,10 +1,7 @@
 [project]
-name = "validation"
+name = "testronaut_shared"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
-
-[tool.uv]
-virtualenvs.in-project = true
