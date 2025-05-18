@@ -8,6 +8,9 @@ dependencies = [
     "a2a-sdk>=0.2.1a1",
     "langchain-google-genai>=2.1.4",
     "langgraph>=0.4.5",
-    "pydantic-ai>=0.2.4",
+    "mcp[cli]>=1.9.0",
+    "pydantic-ai-slim[mcp]>=0.2.4",
+    "pydantic-ai[mcp]>=0.2.4",
+    "pygithub>=2.6.1",
     "python-dotenv>=1.1.0",
 ]

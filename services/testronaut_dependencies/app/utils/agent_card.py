@@ -17,6 +17,8 @@ def get_agent_card(host: str, port: int):
         description="Helps with exchange values between various currencies",
         tags=["currency conversion", "currency exchange"],
         examples=["What is exchange rate between USD and GBP?"],
+        inputModes=["json", "application/json"],
+        outputModes=["json", "application/json"],
     )
 
     return AgentCard(
@@ -24,9 +26,9 @@ def get_agent_card(host: str, port: int):
         description="Helps with exchange rates for currencies",
         url=f"http://{host}:{port}/",
         version="1.0.0",
-        defaultInputModes=[""],
-        defaultOutputModes=[],
+        defaultInputModes=["json", "application/json"],
+        defaultOutputModes=["json", "application/json"],
         capabilities=capabilities,
         skills=[skill],
-        authentication=AgentAuthentication(schemes=["json", "application/json"]),
+        authentication=AgentAuthentication(schemes=["public"]),
     )
