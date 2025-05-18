@@ -27,6 +27,8 @@ def main(host: str, port: int):
         print("GEMINI_API_KEY environment variable not set.")
         sys.exit(1)
 
+    print(os.getenv("GEMINI_API_KEY"))
+
     request_handler = DefaultRequestHandler(
         agent_executor=DependencyAgentExector(),
         task_store=InMemoryTaskStore(),

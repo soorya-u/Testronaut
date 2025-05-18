@@ -8,7 +8,7 @@ from github.Repository import Repository
 from pydantic_graph import BaseNode, End, GraphRunContext
 
 from testronaut_dependencies.app.graph.types import GraphDeps, GraphState
-from testronaut_dependencies.app.graph.model import deps_agent
+from testronaut_dependencies.app.graph.model import get_deps_agent
 from testronaut_dependencies.app.constants.file_types import (
     REJECTED_FILES_FOR_PROCESSING,
 )
@@ -81,7 +81,7 @@ class GetDependencyThroughLLM(BaseNode[GraphState, GraphDeps]):
 
     async def run(self, ctx: GraphRunContext[GraphState, GraphDeps]) -> GetFileContent:
         logger.info("Running Agent")
-        result = await deps_agent.run(
+        result = await get_deps_agent().run(
             f"""
             File: {self.file_path}
             Content: 
