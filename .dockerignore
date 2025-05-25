@@ -1,0 +1,8 @@
+.env*
+!.env.example
+tests/
+.venv/
+Dockerfile
+compose.yml
+.python-version
+__pycache__
