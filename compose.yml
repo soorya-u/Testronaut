@@ -1,0 +1,9 @@
+services:
+  testronaut:
+    build:
+      context: .
+    container_name: testronaut-service
+    env_file:
+      - .env.docker
+    ports:
+      - 8000:8000

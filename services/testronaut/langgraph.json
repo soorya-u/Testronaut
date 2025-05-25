@@ -1,0 +1,10 @@
+{
+	"dockerfile_lines": [],
+	"graphs": {
+		"dependencies": "src/testronaut/graphs/dependencies/agent:graph",
+		"generator": "src/testronaut/graphs/generator/agent:graph"
+	},
+	"env": ".env",
+	"python_version": "3.13",
+	"dependencies": ["."]
+}
