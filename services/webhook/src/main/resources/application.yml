@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: testronaut_webhook
+  profiles:
+    active: ${ENVIRONMENT:local}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+testronaut:
+  rabbitmq:
+    pr_queue:
+      name: ${RABBITMQ_PR_QUEUE_NAME:pr_queue}
+    actions_queue:
+      name: ${RABBITMQ_ACTIONS_QUEUE_NAME:actions_queue}
