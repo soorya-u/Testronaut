@@ -3,9 +3,6 @@ exclude = [
   "__pycache__",
   ".ruff_cache",
   ".venv",
-  ".vscode",
-  "build",
-  "dist",
 ]
 
 indent-width = 4
