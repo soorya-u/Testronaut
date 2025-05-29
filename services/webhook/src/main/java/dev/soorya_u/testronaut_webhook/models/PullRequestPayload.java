@@ -1,16 +1,16 @@
 package dev.soorya_u.testronaut_webhook.models;
 
+import dev.soorya_u.testronaut_webhook.interfaces.IPayload;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import dev.soorya_u.testronaut_webhook.interfaces.IPayload;
 
-@Data
 @NoArgsConstructor
+@Data
 @AllArgsConstructor
-public class PrPayload implements IPayload {
-  private int installationId;
+public class PullRequestPayload implements IPayload {
+  private Long installationId;
   private String ownerName;
-  private String repoName;
+  private String repositoryName;
   private int prNumber;
 }

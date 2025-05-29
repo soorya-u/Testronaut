@@ -4,6 +4,24 @@ services:
       context: services/core
     container_name: core-service
     env_file:
-      - .env.docker
+      - services/core/.env.docker
     ports:
       - 8000:8000
+    depends_on:
+      - webhook
+
+  webhook:
+    build:
+      context: services/webhook
+    container_name: webhook-service
+    env_file:
+      - services/webhook/.env.docker
+    ports:
+      - 8080:8080
+
+  queue:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - 5672:5672
+      - 15672:15672
