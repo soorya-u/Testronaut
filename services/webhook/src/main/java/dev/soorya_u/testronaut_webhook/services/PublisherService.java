@@ -9,8 +9,9 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import dev.soorya_u.testronaut_webhook.interfaces.IPayload;
 import dev.soorya_u.testronaut_webhook.enums.QueueType;
+import dev.soorya_u.testronaut_webhook.interfaces.IPayload;
+import dev.soorya_u.testronaut_webhook.models.PullRequestPayload;
 
 @Service
 public class PublisherService {
@@ -29,17 +30,22 @@ public class PublisherService {
     this.objectMapper = new ObjectMapper();
   }
 
-  public void pushEvent(IPayload payload, QueueType queueType) {
-    if (queueType == QueueType.ACTIONS_QUEUE) {
-      try {
-        String payloadJson = objectMapper.writeValueAsString(payload);
+  private void enqueue(IPayload payload, QueueType queueType) throws JsonProcessingException, AmqpException {
 
-        if (queueType == QueueType.ACTIONS_QUEUE)
-          rabbitTemplate.convertAndSend(actionsQueueName, payloadJson);
-        else if (queueType == QueueType.PR_QUEUE)
-          rabbitTemplate.convertAndSend(prQueueName, payloadJson);
-      } catch (JsonProcessingException | AmqpException e) {
-      }
+    String payloadJson = objectMapper.writeValueAsString(payload);
+
+    if (queueType == QueueType.ACTIONS_QUEUE)
+      rabbitTemplate.convertAndSend(actionsQueueName, payloadJson);
+    else if (queueType == QueueType.PR_QUEUE)
+      rabbitTemplate.convertAndSend(prQueueName, payloadJson);
+
+  }
+
+  public void pushEvent(PullRequestPayload payload) {
+    try {
+      enqueue(payload, QueueType.PR_QUEUE);
+    } catch (AmqpException | JsonProcessingException err) {
+      // LogError and throw Custom Error
     }
   }
 
