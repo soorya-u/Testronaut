@@ -1,18 +1,17 @@
 FROM python:3.13-alpine
 
+RUN apk add --no-cache build-base libffi-dev openssl-dev
+
 WORKDIR /app
 
 RUN pip install uv
 
-COPY pyproject.toml .
-COPY uv.lock .
+COPY pyproject.toml uv.lock ./
 
-RUN uv sync
+RUN uv pip install --system --no-cache -e .
 
 COPY . .
 
-WORKDIR /app/src
+ENV PYTHONPATH=src
 
-EXPOSE 8000
-
-ENTRYPOINT [ "uv", "run", "fastapi", "run", "testronaut" ]
+ENTRYPOINT ["python3", "src/testronaut/main.py"]

@@ -7,3 +7,4 @@ compose.yml
 __pycache__
 ruff.toml
 .vscode
+langgraph.json
