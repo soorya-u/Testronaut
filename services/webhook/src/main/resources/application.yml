@@ -9,6 +9,11 @@ spring:
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
 
+logging:
+  level:
+    root: ERROR
+    dev.soorya_u.testronaut_webhook: ${LOG_LEVEL:INFO}
+
 testronaut:
   rabbitmq:
     pr_queue:

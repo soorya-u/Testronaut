@@ -1,13 +1,13 @@
 package dev.soorya_u.testronaut_webhook.controllers;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +23,7 @@ public class WebhookController {
 
   private final PublisherService publisherService;
   private final ObjectMapper objectMapper = new ObjectMapper();
+  private final Logger log = LoggerFactory.getLogger(WebhookController.class);
 
   @Autowired
   public WebhookController(PublisherService publisherService) {
@@ -30,48 +31,61 @@ public class WebhookController {
   }
 
   @PostMapping
-  @ResponseStatus(HttpStatus.NO_CONTENT)
-  public ResponseEntity<String> handleWebhook(
+  public ResponseEntity<Void> handleWebhook(
       @RequestBody String eventPayload,
       @RequestHeader("X-GitHub-Event") String githubEvent) {
     try {
 
-      if (githubEvent == null || githubEvent.isBlank())
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("no event found");
+      if (githubEvent == null || githubEvent.isBlank()) {
+        log.error("no event found");
+        return ResponseEntity.badRequest().build();
+      }
 
-      if (!"pull_request".equals(githubEvent) || !"workflow_run".equals(githubEvent))
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body("");
+      log.debug("Event: {}", githubEvent);
 
-      IEvent event = null;
+      if (!"pull_request".equals(githubEvent) && !"workflow_run".equals(githubEvent)) {
+        log.debug("not a required event: {}", githubEvent);
+        return ResponseEntity.noContent().build();
+      }
+
+      IEvent event;
 
       try {
         event = parseEvent(githubEvent, eventPayload);
-      } catch(IllegalArgumentException err) {
-        // log invalid event 
-      } catch(Exception err) {
-        // log parsing error
+      } catch (IllegalArgumentException err) {
+        log.error(err.getMessage());
+        return ResponseEntity.noContent().build();
+      } catch (Exception err) {
+        log.error("unable to parse JSON object: {}", err);
+        return ResponseEntity.internalServerError().build();
       }
 
-      if (event instanceof PullRequestEvent) {
-
-        PullRequestEvent prEvent = (PullRequestEvent) event;
+      if (event instanceof PullRequestEvent prEvent) {
 
         Long installationId = prEvent.getInstallationId();
         String ownerName = prEvent.getOwnerName();
         String repoName = prEvent.getRepoName();
         int prNumber = prEvent.getNumber();
 
-        if (installationId <= 0)
-          return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("invalid installation id");
+        if (installationId <= 0) {
+          log.error("invalid installation id");
+          return ResponseEntity.badRequest().build();
+        }
 
-        if (ownerName == null || ownerName.isBlank())
-          return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("invalid owner name");
+        if (ownerName == null || ownerName.isBlank()) {
+          log.error("invalid owner name");
+          return ResponseEntity.badRequest().build();
+        }
 
-        if (repoName == null || repoName.isBlank())
-          return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("invalid repo name");
+        if (repoName == null || repoName.isBlank()) {
+          log.error("invalid repo name");
+          return ResponseEntity.badRequest().build();
+        }
 
-        if (prNumber <= 0)
-          return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("invalid pr number");
+        if (prNumber <= 0) {
+          log.error("invalid pr number");
+          return ResponseEntity.badRequest().build();
+        }
 
         PullRequestPayload payload = new PullRequestPayload(
             installationId,
@@ -82,13 +96,15 @@ public class WebhookController {
         // TODO: Check if pr event is merged or something else
 
         publisherService.pushEvent(payload);
+        log.debug("pushed payload to queue");
 
       }
 
-      return ResponseEntity.status(HttpStatus.NO_CONTENT).body("");
+      return ResponseEntity.noContent().build();
 
     } catch (Exception e) {
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong!");
+      log.debug("something went wrong: {}", e);
+      return ResponseEntity.internalServerError().build();
     }
   }
 
