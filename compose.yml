@@ -6,7 +6,7 @@ services:
     env_file:
       - services/core/.env.docker
     depends_on:
-      queue:
+      rabbitmq:
         condition: service_healthy
 
   webhook:
@@ -18,10 +18,10 @@ services:
     ports:
       - 8080:8080
     depends_on:
-      queue:
+      rabbitmq:
         condition: service_healthy
 
-  queue:
+  rabbitmq:
     image: rabbitmq:4-management
     container_name: rabbitmq
     ports:
