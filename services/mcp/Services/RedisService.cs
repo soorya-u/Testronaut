@@ -5,7 +5,7 @@ namespace TestronautMcp.Services;
 
 public class RedisService(IConnectionMultiplexer redis) : ICacheService
 {
-  private readonly IDatabase _db = redis.GetDatabase();
+  private readonly IDatabase _db = redis.GetDatabase(0);
   public async Task<string?> Get(string key)
   {
     var value = await _db.StringGetAsync(key);

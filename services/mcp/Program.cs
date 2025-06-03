@@ -9,7 +9,7 @@ var appId = Environment.GetEnvironmentVariable("GITHUB_APP_ID")
                 ?? throw new InvalidDataException("No GITHUB_APP_ID Environment Varaible Found");
 var redisUrl = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
                 ?? throw new InvalidDataException("No REDIS_CONNECTION_STRING Environment Varaible Found");
-var privateKey = await File.ReadAllTextAsync("Keys/private_key.pem")
+var privateKey = await File.ReadAllTextAsync("Keys/private-key.pem")
                 ?? throw new InvalidDataException("Private key cannot be empty");
 
 var builder = WebApplication.CreateBuilder(args);

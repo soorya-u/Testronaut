@@ -1,0 +1,8 @@
+.env*
+.git
+.gitignore
+obj
+bin
+Dockerfile
+.dockerignore
+Keys

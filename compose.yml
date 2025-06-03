@@ -5,9 +5,13 @@ services:
     container_name: core-service
     env_file:
       - services/core/.env.docker
+    networks:
+      - app-network
     depends_on:
       rabbitmq:
         condition: service_healthy
+      postgres:
+        condition: service_started
 
   webhook:
     build:
@@ -17,9 +21,27 @@ services:
       - services/webhook/.env.docker
     ports:
       - 8080:8080
+    networks:
+      - app-network
     depends_on:
       rabbitmq:
         condition: service_healthy
+
+  mcp:
+    build:
+      context: services/mcp
+    container_name: mcp-service
+    env_file:
+      - services/mcp/.env.docker
+    ports:
+      - 5000:5000
+    volumes:
+      - ./services/mcp/Keys:/app/Keys
+    networks:
+      - app-network
+    depends_on:
+      redis:
+        condition: service_started
 
   rabbitmq:
     image: rabbitmq:4-management
@@ -32,3 +54,34 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  redis:
+    image: redis/redis-stack:latest
+    container_name: redis
+    ports:
+      - 6379:6379
+      - 8001:8001
+    volumes:
+      - redis_data:/data
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - 5432:5432
+    networks:
+      - app-network
+    environment:
+      - POSTGRES_USER={POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD={POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB={POSTGRES_DB:-testronaut_checkpoints}
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  app-network:
+    driver: bridge
