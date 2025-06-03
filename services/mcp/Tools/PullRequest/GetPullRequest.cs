@@ -4,13 +4,18 @@ using ModelContextProtocol.Server;
 namespace TestronautMcp.Tools;
 
 [McpServerToolType]
-public sealed class GreetingTool
+public sealed partial class PullRequest
 {
-  public GreetingTool() { }
 
-  [McpServerTool, Description("Echoes a greeting to the specified user.")]
-  public static string Echo(string username)
+  [McpServerTool(Name = "get_pull_request", Title = "Get pull request details", ReadOnly = true), Description("Echoes a greeting to the specified user.")]
+  public static string GetPullRequest(
+    [Description("")] string owner,
+    [Description("")] string repo,
+    [Description("pullNumber")] uint prNumber
+  )
   {
-    return $"Hello, {username}! (from MCP HTTP server)";
+
+
+    return $"{owner}-{repo}-{prNumber}";
   }
 }
