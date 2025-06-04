@@ -19,8 +19,6 @@ public class PullRequest(InstallationService installationService)
     [Description("Installation ID")] long installationId
   )
   {
-
-
     var installation = await _installationService.GetInstallationClient(installationId)!;
 
     var files = await installation.PullRequest.Files(owner, repo, prNumber);
@@ -39,7 +37,6 @@ public class PullRequest(InstallationService installationService)
 {{(!string.IsNullOrEmpty(file.Patch) ? file.Patch : "No changes found in patch.")}}
 """
     );
-
 
     return string.Join("\n", changedFiles);
 
