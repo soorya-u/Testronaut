@@ -21,7 +21,21 @@ public class PullRequest(InstallationService installationService)
   {
     var installation = await _installationService.GetInstallationClient(installationId)!;
 
-    var files = await installation.PullRequest.Files(owner, repo, prNumber);
+    IReadOnlyList<Octokit.PullRequestFile>? files = null;
+
+    try
+    {
+      files = await installation.PullRequest.Files(owner, repo, prNumber);
+    }
+    catch (HttpRequestException e)
+    {
+      throw new McpException("unable to connect to github api", e, McpErrorCode.InternalError);
+    }
+    catch (Exception e)
+    {
+      throw new McpException("unexpected error", e, McpErrorCode.InternalError);
+    }
+
     if (files is null || !files.Any()) throw new McpException("unable to get pull request diff files", McpErrorCode.InternalError);
 
     // TODO: Not all files needs to be sent. Files like jpg should be ignored. These files should be specified in either Dashboard or testronaut.yml
