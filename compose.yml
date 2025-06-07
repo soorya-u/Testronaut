@@ -43,6 +43,17 @@ services:
       redis:
         condition: service_started
 
+  dashboard:
+    build:
+      context: services/dashboard
+    ports:
+      - 9000:9000
+    env_file:
+      - services/dashboard/.env.docker
+    depends_on:
+      postgres:
+        condition: service_started
+
   rabbitmq:
     image: rabbitmq:4-management
     container_name: rabbitmq
