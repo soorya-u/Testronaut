@@ -1,5 +1,6 @@
 import asyncio
-from testronaut.tools.mcp.github import get_github_mcp_tools
+
+from testronaut.tools.mcp.testromcp import get_testromcp_tools
 
 
-toll_node = asyncio.run(get_github_mcp_tools())
+tool_node = asyncio.run(get_testromcp_tools())
