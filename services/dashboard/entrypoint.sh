@@ -17,4 +17,4 @@ if [ ! -f /var/www/bootstrap/cache/routes.php ]; then
     php artisan route:cache || echo "⚠️ Route cache failed (possibly due to closure routes)"
 fi
 
-exec "$@"
+php artisan serve --host=0.0.0.0 --port=8000

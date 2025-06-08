@@ -11,7 +11,7 @@ COPY resources/ resources/
 COPY vite.config.ts ./
 RUN pnpm run build
 
-FROM php:8.2-fpm-alpine AS runner
+FROM php:8.2-cli-alpine AS runner
 
 RUN apk add --no-cache \
     bash \
@@ -46,4 +46,3 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 EXPOSE 9000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["php-fpm"]
