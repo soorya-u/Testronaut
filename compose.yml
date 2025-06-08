@@ -47,9 +47,13 @@ services:
     build:
       context: services/dashboard
     ports:
-      - 9000:9000
+      - 8000:8000
     env_file:
       - services/dashboard/.env.docker
+    volumes:
+      - ./services/dashboard/.env.docker:/var/www/.env
+    networks:
+      - app-network
     depends_on:
       postgres:
         condition: service_started
@@ -60,6 +64,8 @@ services:
     ports:
       - 5672:5672
       - 15672:15672
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD", "rabbitmqctl", "status"]
       interval: 10s
@@ -74,6 +80,8 @@ services:
       - 8001:8001
     volumes:
       - redis_data:/data
+    networks:
+      - app-network
 
   postgres:
     image: postgres:15
