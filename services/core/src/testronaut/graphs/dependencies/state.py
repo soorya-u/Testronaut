@@ -1,6 +1,12 @@
 import operator
 from typing import Annotated
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+class InputState(BaseModel):
+    owner_name: str = Field(description="Name of the Owner of the Repository")
+    repo_name: str = Field(description="Name of the Repository")
+    pr_number: str = Field(description="Pull request Number")
 
 
 class File(BaseModel):
@@ -10,9 +16,3 @@ class File(BaseModel):
 
 class GraphState(BaseModel):
     files: Annotated[list[File], operator.add]
-
-
-class InputState(BaseModel):
-    owner_name: str
-    repo_name: str
-    pr_number: str

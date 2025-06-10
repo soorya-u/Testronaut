@@ -1,3 +1,4 @@
+import asyncio
 import os
 import mcp
 from mcp.client.streamable_http import streamablehttp_client
@@ -13,3 +14,5 @@ async def get_testromcp_tools():
             tools = await load_mcp_tools(session=session)
 
             return tools
+
+testromcp_tools = asyncio.run(get_testromcp_tools())
