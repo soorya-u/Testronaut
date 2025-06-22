@@ -20,3 +20,5 @@ testronaut:
       name: ${RABBITMQ_PR_QUEUE_NAME:pr_queue}
     actions_queue:
       name: ${RABBITMQ_ACTIONS_QUEUE_NAME:actions_queue}
+    crawler_queue:
+      name: ${RABBITMQ_CRAWLER_QUEUE_NAME:crawler_queue}

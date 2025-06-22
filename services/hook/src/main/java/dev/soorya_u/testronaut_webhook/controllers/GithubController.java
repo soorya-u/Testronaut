@@ -18,15 +18,15 @@ import dev.soorya_u.testronaut_webhook.models.PullRequestPayload;
 import dev.soorya_u.testronaut_webhook.services.PublisherService;
 
 @RestController
-@RequestMapping("/hook")
-public class WebhookController {
+@RequestMapping("/github/hook")
+public class GithubController {
 
   private final PublisherService publisherService;
   private final ObjectMapper objectMapper = new ObjectMapper();
-  private final Logger log = LoggerFactory.getLogger(WebhookController.class);
+  private final Logger log = LoggerFactory.getLogger(GithubController.class);
 
   @Autowired
-  public WebhookController(PublisherService publisherService) {
+  public GithubController(PublisherService publisherService) {
     this.publisherService = publisherService;
   }
 
@@ -40,8 +40,6 @@ public class WebhookController {
         log.error("no event found");
         return ResponseEntity.badRequest().build();
       }
-
-      log.debug("Event: {}", githubEvent);
 
       if (!"pull_request".equals(githubEvent) && !"workflow_run".equals(githubEvent)) {
         log.debug("not a required event: {}", githubEvent);
