@@ -1,0 +1,7 @@
+tmp
+keys
+Dockerfile
+.dockerignore
+.air.toml
+.env*
+.gitignore

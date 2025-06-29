@@ -2,10 +2,11 @@ package database
 
 import (
 	"os"
+	"time"
 )
 
 type Database interface {
-	Set(key string, val string) (bool, error)
+	Set(key string, val string, ttl time.Duration) (bool, error)
 	Get(key string) (string, error)
 	Delete(key string) (bool, error)
 }

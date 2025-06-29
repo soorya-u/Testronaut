@@ -27,6 +27,20 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  token:
+    build:
+      context: services/token
+    container_name: token-service
+    env_file:
+      - services/token/.env.docker
+    ports:
+      - 7000:7000
+    networks:
+      - app-network
+    depends_on:
+      redis:
+        condition: service_started
+
   mcp:
     build:
       context: services/mcp

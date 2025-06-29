@@ -10,9 +10,10 @@ service Token {
 }
 
 message TokenRequest {
-  string hostname = 1;
-  string ownernName = 2;
+  optional string hostname = 1;
+  string ownerName = 2;
   string repositoryName = 3;
+  int64 installationId = 4;
 }
 
 message TokenResponse {

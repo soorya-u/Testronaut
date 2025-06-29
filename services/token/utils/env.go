@@ -1,13 +1,13 @@
 package utils
 
 import (
-	"log"
+	"fmt"
 
 	"github.com/joho/godotenv"
 )
 
 func LoadEnv() {
 	if err := godotenv.Load(); err != nil {
-		log.Fatal("Error loading .env file")
+		fmt.Printf("Error loading .env file")
 	}
 }

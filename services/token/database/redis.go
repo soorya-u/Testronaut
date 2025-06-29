@@ -2,6 +2,7 @@ package database
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/go-redis/redis"
 )
@@ -10,8 +11,8 @@ type redisDatabase struct {
 	client *redis.Client
 }
 
-func (r *redisDatabase) Set(key string, value string) (bool, error) {
-	if _, err := r.client.Set(key, value, 0).Result(); err != nil {
+func (r *redisDatabase) Set(key string, value string, ttl time.Duration) (bool, error) {
+	if _, err := r.client.Set(key, value, ttl).Result(); err != nil {
 		return false, fmt.Errorf("unable to set value: %v", err)
 	}
 	return true, nil
