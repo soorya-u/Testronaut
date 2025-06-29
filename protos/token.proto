@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package testronaut.token;
+
+option go_package = "github.com/soorya-u/testronaut/testro-token/generated";
+
+
+service Token {
+  rpc GetGithubToken(TokenRequest) returns (TokenResponse) {}
+}
+
+message TokenRequest {
+  string hostname = 1;
+  string ownernName = 2;
+  string repositoryName = 3;
+}
+
+message TokenResponse {
+  string token = 1;
+}
