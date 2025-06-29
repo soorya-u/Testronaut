@@ -1,6 +1,9 @@
 mod cmd;
 mod crawler;
 mod database;
+mod embeddings;
+mod models;
+mod parser;
 mod utils;
 
 use dotenvy::dotenv;
@@ -11,6 +14,9 @@ use std::error::Error;
 use tokio;
 use tracing::{error, info};
 use tracing_subscriber;
+
+use crawler::crawl_repo;
+use models::queue::QueuePayload;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -53,11 +59,17 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     while let Some(delivery) = consumer.next().await {
         match delivery {
-            Ok(delivery) => {
-                let data = String::from_utf8_lossy(&delivery.data);
-                info!("Received: {}", data);
-                delivery.ack(BasicAckOptions::default()).await?;
-            }
+            Ok(delivery) => match serde_json::from_slice::<QueuePayload>(&delivery.data) {
+                Ok(payload) => {
+                    info!("Parsed struct: {:?}", payload);
+                    // crawl_repo(&payload.owner_name, &payload.repo_name).await;
+                    delivery.ack(BasicAckOptions::default()).await?;
+                }
+
+                Err(e) => {
+                    error!("Failed to parse message: {}", e);
+                }
+            },
             Err(error) => {
                 error!("Error receiving message: {:?}", error);
             }

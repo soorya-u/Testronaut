@@ -1,8 +1,7 @@
-use std::{path::Path, process::Command};
-use tokio::fs;
+use std::process::Command;
 use url::Url;
 
-use crate::utils;
+use crate::utils::directory;
 
 pub async fn clone_repo(
     owner_name: &str,
@@ -18,7 +17,7 @@ pub async fn clone_repo(
     )
     .unwrap();
 
-    let clone_path = utils::get_clone_dir(owner_name, repo_name).await?;
+    let clone_path = directory::get_clone_dir(owner_name, repo_name).await?;
 
     let status = Command::new("git")
         .args([
