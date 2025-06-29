@@ -19,7 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Token_GetGithubToken_FullMethodName = "/testronaut.github.Token/GetGithubToken"
+	Token_GetGithubToken_FullMethodName = "/testronaut.token.Token/GetGithubToken"
 )
 
 // TokenClient is the client API for Token service.
@@ -108,7 +108,7 @@ func _Token_GetGithubToken_Handler(srv interface{}, ctx context.Context, dec fun
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var Token_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "testronaut.github.Token",
+	ServiceName: "testronaut.token.Token",
 	HandlerType: (*TokenServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

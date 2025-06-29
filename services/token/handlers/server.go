@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"github.com/bradleyfalzon/ghinstallation/v2"
 	"github.com/soorya-u/testronaut/testro-token/database"
 	pb "github.com/soorya-u/testronaut/testro-token/generated"
 
@@ -8,12 +9,13 @@ import (
 )
 
 type server struct {
-	db database.Database
+	db        database.Database
+	githubAtr *ghinstallation.AppsTransport
 	pb.UnimplementedTokenServer
 }
 
-func GetGrpcServer(db database.Database) *grpc.Server {
+func GetGrpcServer(db database.Database, atr *ghinstallation.AppsTransport) *grpc.Server {
 	grpcServer := grpc.NewServer()
-	pb.RegisterTokenServer(grpcServer, &server{db: db})
+	pb.RegisterTokenServer(grpcServer, &server{db: db, githubAtr: atr})
 	return grpcServer
 }
