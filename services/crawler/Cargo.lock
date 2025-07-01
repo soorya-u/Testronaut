@@ -2706,7 +2706,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetro-crawler"
+name = "testro-crawler"
 version = "0.1.0"
 dependencies = [
  "dotenvy",
