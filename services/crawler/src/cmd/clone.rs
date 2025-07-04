@@ -1,4 +1,4 @@
-use std::process::Command;
+use std::{error::Error, process::Command};
 use url::Url;
 
 use crate::utils::directory;
@@ -7,7 +7,7 @@ pub async fn clone_repo(
     owner_name: &str,
     repo_name: &str,
     installation_token: &str,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> Result<(), Box<dyn Error>> {
     let url = Url::parse(
         format!(
             "https://x-access-token:{}@github.com/{}/{}",

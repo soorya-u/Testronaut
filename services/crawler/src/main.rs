@@ -1,9 +1,9 @@
 mod cmd;
-mod crawler;
 mod database;
 mod embeddings;
 mod models;
 mod parser;
+mod token;
 mod utils;
 
 use dotenvy::dotenv;
@@ -15,7 +15,6 @@ use tokio;
 use tracing::{error, info};
 use tracing_subscriber;
 
-use crawler::crawl_repo;
 use models::queue::QueuePayload;
 
 #[tokio::main]
@@ -28,8 +27,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     tracing_subscriber::fmt::init();
 
-    let addr = env::var("RABBITMQ_URL").unwrap_or_else(|_| "amqp://127.0.0.1:5672/%2f".into());
-    let queue_name = env::var("RABBITMQ_QUEUE_NAME").unwrap_or_else(|_| "crawler_queue".into());
+    let addr = env::var("RABBITMQ_URL").unwrap_or("amqp://127.0.0.1:5672/%2f".into());
+    let queue_name = env::var("RABBITMQ_QUEUE_NAME").unwrap_or("crawler_queue".into());
 
     let conn = Connection::connect(&addr, ConnectionProperties::default()).await?;
     info!("Connected to RabbitMQ");

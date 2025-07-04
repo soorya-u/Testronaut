@@ -5,7 +5,7 @@ pub async fn get_clone_dir(
     owner_name: &str,
     repo_name: &str,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    let env = env::var("RUST_ENV").unwrap_or(String::from("development"));
+    let env = env::var("RUST_ENV").unwrap_or("development".into());
 
     let root_path: &str;
 

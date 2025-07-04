@@ -4,7 +4,7 @@ pub mod python;
 use tree_sitter::Node;
 
 use self::javascript::parse_javascript;
-use crate::{crawler::snippets::python::parse_python, models::snippet::Snippet};
+use crate::{parser::snippets::python::parse_python, models::snippet::Snippet};
 
 pub async fn extract_snippets<'a>(
     root_node: &Node<'a>,
