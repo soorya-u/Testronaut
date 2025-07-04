@@ -2,5 +2,5 @@
 !.env.example
 __pycache__
 .vscode
-!protos/
-**/protos/
+**/proto/
+!/proto/

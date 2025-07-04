@@ -11,8 +11,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+  <Protobuf Include="Protos\token.proto" GrpcServices="Client" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
     <PackageReference Include="GitHubJwt" Version="0.0.6" />
+    <PackageReference Include="Google.Protobuf" Version="3.31.1" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.71.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.72.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.5" />
     <PackageReference Include="ModelContextProtocol" Version="0.2.0-preview.2" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="0.2.0-preview.2" />

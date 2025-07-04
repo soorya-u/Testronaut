@@ -1,6 +1,8 @@
 using Octokit;
 using TestronautMcp.Interface;
 using GitHubJwt;
+using Grpc.Net.Client;
+using TestroTokenClient;
 
 namespace TestronautMcp.Services;
 
@@ -21,30 +23,25 @@ public class InstallationService(ICacheService cache, GitHubJwtFactory gitHubJwt
     };
   }
 
-  private async Task<string> getInstallationToken(long installationId)
+  private async Task<string> getInstallationToken(string hostName, string ownerName, string ownerName, string repositoryName, long installationId)
   {
-    string cacheKey = $"github:installation:{installationId}:token";
 
-    var token = await _cache.Get(cacheKey);
-    if (!string.IsNullOrEmpty(token?.Trim())) return token;
+    var tokenServiceUrl = Environment.GetEnvironmentVariable("TOKEN_SERVICE_URL")
+                ?? throw new InvalidDataException("No TOKEN_SERVICE_URL Environment Varaible Found");
 
-    var jwt = _gitHubJwtFactory.CreateEncodedJwtToken();
+    using var channel = GrpcChannel.ForAddress(tokenServiceUrl);
+    var client = new Token.TokenClient(channel);
 
-    var appClient = new GitHubClient(new ProductHeaderValue("MyApp"))
+    var response = await client.GetGithubTokenAsync(new TokenRequest
     {
-      Credentials = new Credentials(jwt, AuthenticationType.Bearer)
-    };
-    if (appClient is null) throw new Exception("App client could not be created");
+      Hostname = hostName,
+      InstallationId = installationId,
+      OwnerName = ownerName,
+      RepositoryName = repositoryName,
+    });
 
+    return response.token;
 
-    var response = await appClient.GitHubApps.CreateInstallationToken(installationId);
-    if (response is null) throw new Exception("Unable to get installation token");
-
-    var ttl = response.ExpiresAt - DateTime.UtcNow - TimeSpan.FromMinutes(5);
-
-    await _cache.Set(cacheKey, response.Token, ttl);
-
-    return response.Token;
 
   }
 

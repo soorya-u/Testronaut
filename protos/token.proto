@@ -3,7 +3,7 @@ syntax = "proto3";
 package testronaut.token;
 
 option go_package = "github.com/soorya-u/testronaut/testro-token/generated";
-
+option csharp_namespace = "TestroTokenClient";
 
 service Token {
   rpc GetGithubToken(TokenRequest) returns (TokenResponse) {}
