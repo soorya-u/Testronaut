@@ -52,7 +52,6 @@ pub fn parse_python<'a>(
                 end_line_number,
             });
         }
-        // Python doesn't have direct 'struct' or 'union' keywords like C/C++ or Rust.
         // Classes are often used for data structures. We will classify them as "class".
         // If a more specific "struct-like" classification is needed, it would
         // require custom heuristics based on class content (e.g., no methods, just __init__).

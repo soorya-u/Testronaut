@@ -9,7 +9,10 @@ use tokio_stream::wrappers::ReceiverStream;
 use tracing::error;
 use tree_sitter::Parser;
 
-use crate::{crawler::snippets::extract_snippets, utils::{directory, extension}};
+use crate::{
+    parser::snippets::extract_snippets,
+    utils::{directory, extension},
+};
 
 const MAX_FILE_SIZE: u64 = 1_000_000;
 const ALLOWED_EXTS: [&str; 5] = ["py", "ts", "js", "jsx", "tsx"];
