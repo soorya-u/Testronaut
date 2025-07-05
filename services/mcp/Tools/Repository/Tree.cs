@@ -27,7 +27,9 @@ public class Repository(InstallationService installationService)
     [Description("Installation ID")] long installationId
   )
   {
-    var installation = await _installationService.GetInstallationClient(installationId);
+     var hostname = "github.com";
+
+    var installation = await _installationService.GetInstallationClient(hostname, owner, repo, installationId);
 
     Octokit.TreeResponse? tree = null;
 

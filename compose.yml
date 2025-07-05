@@ -37,9 +37,23 @@ services:
       - 7000:7000
     networks:
       - app-network
+    volumes:
+      - ./services/token/keys:/app/keys
     depends_on:
       redis:
         condition: service_started
+
+  crawler:
+    build:
+      context: services/crawler
+    container_name: crawler-service
+    env_file:
+      - services/crawler/.env.docker
+    networks:
+      - app-network
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
 
   mcp:
     build:
@@ -49,8 +63,6 @@ services:
       - services/mcp/.env.docker
     ports:
       - 5000:5000
-    volumes:
-      - ./services/mcp/Keys:/app/Keys
     networks:
       - app-network
     depends_on:

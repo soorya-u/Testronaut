@@ -8,7 +8,7 @@ using TestronautMcp.Utilities;
 DotNetEnv.Env.Load();
 
 VariableUtility.CheckVariableExistance();
-var redisUrl = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING");
+var redisUrl = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")!;
 
 var builder = WebApplication.CreateBuilder(args);
 
