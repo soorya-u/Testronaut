@@ -19,7 +19,9 @@ public class PullRequest(InstallationService installationService)
     [Description("Installation ID")] long installationId
   )
   {
-    var installation = await _installationService.GetInstallationClient(installationId)!;
+     var hostname = "github.com";
+
+    var installation = await _installationService.GetInstallationClient(hostname, owner, repo, installationId);
 
     IReadOnlyList<Octokit.PullRequestFile>? files = null;
 

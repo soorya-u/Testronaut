@@ -11,10 +11,10 @@ public class InstallationService(ICacheService cache, GitHubJwtFactory gitHubJwt
   private readonly ICacheService _cache = cache;
   private readonly GitHubJwtFactory _gitHubJwtFactory = gitHubJwtFactory;
 
-  public async Task<GitHubClient> GetInstallationClient(long installationId)
+  public async Task<GitHubClient> GetInstallationClient(string hostName, string ownerName, string repositoryName, long installationId)
   {
 
-    var token = await getInstallationToken(installationId);
+    var token = await getInstallationToken(hostName, ownerName, repositoryName, installationId);
     var header = $"Testronaut-Installation{installationId}";
 
     return new GitHubClient(new ProductHeaderValue(header))
@@ -23,7 +23,7 @@ public class InstallationService(ICacheService cache, GitHubJwtFactory gitHubJwt
     };
   }
 
-  private async Task<string> getInstallationToken(string hostName, string ownerName, string ownerName, string repositoryName, long installationId)
+  private async Task<string> getInstallationToken(string hostName, string ownerName, string repositoryName, long installationId)
   {
 
     var tokenServiceUrl = Environment.GetEnvironmentVariable("TOKEN_SERVICE_URL")
@@ -40,8 +40,7 @@ public class InstallationService(ICacheService cache, GitHubJwtFactory gitHubJwt
       RepositoryName = repositoryName,
     });
 
-    return response.token;
-
+    return response.Token;
 
   }
 
