@@ -1,0 +1,14 @@
+exclude = [
+  ".git",
+  "__pycache__",
+  ".ruff_cache",
+  ".venv",
+]
+
+indent-width = 4
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+skip-magic-trailing-comma = false
