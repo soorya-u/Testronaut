@@ -30,3 +30,8 @@ tonic-build = "0.13.1"
 [dependencies.openssl]
 version = "0.10"
 features = ["vendored"]
+optional = true
+
+[features]
+default = []
+docker = ["openssl"]

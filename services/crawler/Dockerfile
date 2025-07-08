@@ -19,7 +19,7 @@ ENV OPENSSL_STATIC=1
 
 COPY . .
 
-RUN cargo build --release --target x86_64-unknown-linux-musl
+RUN cargo build --release --target x86_64-unknown-linux-musl --features docker
 
 FROM scratch AS prod
 

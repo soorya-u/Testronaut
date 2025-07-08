@@ -1,6 +1,4 @@
 mod cmd;
-mod database;
-mod embeddings;
 mod models;
 mod parser;
 mod token;
