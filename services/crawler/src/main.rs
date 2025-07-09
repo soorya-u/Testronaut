@@ -3,6 +3,7 @@ mod models;
 mod parser;
 mod token;
 mod utils;
+mod worker;
 
 use dotenvy::dotenv;
 use futures_util::stream::StreamExt;
@@ -14,6 +15,7 @@ use tracing::{error, info};
 use tracing_subscriber;
 
 use models::queue::QueuePayload;
+use worker::indexer;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -59,8 +61,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
             Ok(delivery) => match serde_json::from_slice::<QueuePayload>(&delivery.data) {
                 Ok(payload) => {
                     info!("Parsed struct: {:?}", payload);
-                    // crawl_repo(&payload.owner_name, &payload.repo_name).await;
-                    delivery.ack(BasicAckOptions::default()).await?;
+                    if let Ok(_) = indexer::index_repository(payload).await {
+                        delivery.ack(BasicAckOptions::default()).await?;
+                    }
                 }
 
                 Err(e) => {

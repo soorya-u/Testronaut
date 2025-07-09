@@ -1,2 +1,65 @@
-pub mod remove;
-pub mod clone;
+use tokio::process::Command;
+use tracing::{error, info};
+use url::Url;
+use std::{error::Error, fs, path::PathBuf};
+use crate::utils::directory;
+
+pub struct Cloner<'a> {
+    hostname: &'a str,
+    owner_name: &'a str,
+    repo_name: &'a str,
+    pub path: PathBuf,
+}
+
+impl<'a> Cloner<'a> {
+    pub fn new(hostname: &'a str, owner_name: &'a str, repo_name: &'a str) -> Self {
+        let path = directory::get_clone_dir(owner_name, repo_name).unwrap();
+
+        return Self {
+            path,
+            hostname,
+            owner_name,
+            repo_name,
+        };
+    }
+
+    pub async fn clone_repo(&self, installation_token: String) -> Result<(), Box<dyn Error>> {
+        let url = Url::parse(
+            format!(
+                "https://x-access-token:{}@github.com/{}/{}",
+                installation_token, self.owner_name, self.repo_name
+            )
+            .as_str(),
+        )
+        .unwrap();
+
+        let clone_path = self.path.to_str().unwrap();
+
+        let status = Command::new("git")
+            .args([
+                "clone",
+                "--depth=1",
+                "--single-branch",
+                url.as_str(),
+                clone_path,
+            ])
+            .status()
+            .await?;
+
+        if status.success() {
+            Ok(())
+        } else {
+            Err("Failed to clone repo".into())
+        }
+    }
+}
+
+impl<'a> Drop for Cloner<'a> {
+    fn drop(&mut self) {
+        let parent_path = self.path.parent().unwrap();
+        match fs::remove_dir_all(parent_path) {
+            Ok(_) => info!("Successfully removed directory"),
+            Err(e) => error!("unable to remove directory: {}", e),
+        }
+    }
+}

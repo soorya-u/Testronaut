@@ -1,6 +1,6 @@
 use std::{env, error::Error, str::FromStr};
 
-pub mod generated;
+mod generated;
 
 use generated::{token_client::TokenClient, TokenRequest};
 use tonic::transport::Uri;
