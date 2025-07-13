@@ -26,10 +26,8 @@ impl CodeParser {
         Self { tx, rx, clone_path }
     }
 
-    fn crawl_repo(&self, tx: mpsc::Sender<PathBuf>) {
-        let walker = WalkBuilder::new(&self.clone_path)
-            .standard_filters(true)
-            .build();
+    fn crawl_repo(tx: mpsc::Sender<PathBuf>, clone_path: PathBuf) {
+        let walker = WalkBuilder::new(&clone_path).standard_filters(true).build();
 
         for result in walker {
             if let Ok(entry) = result {
@@ -91,31 +89,16 @@ impl CodeParser {
         })
     }
 
-    pub async fn run(self, snippet_tx: mpsc::Sender<Snippet>) {
+    pub fn run(self) -> Pin<Box<dyn Stream<Item = Snippet> + Send>> {
         let tx_clone = self.tx.clone();
         let clone_path = self.clone_path.clone();
 
         tokio::task::spawn_blocking(move || {
-            let walker = WalkBuilder::new(&clone_path).standard_filters(true).build();
-
-            for result in walker {
-                if let Ok(entry) = result {
-                    let path = entry.path();
-                    if path.is_file() {
-                        if tx_clone.blocking_send(path.to_path_buf()).is_err() {
-                            break;
-                        }
-                    }
-                }
-            }
+            Self::crawl_repo(tx_clone, clone_path);
         });
 
-        let mut snippet_stream = self.parse_files_stream();
+        let snippet_stream = self.parse_files_stream();
 
-        while let Some(snippet) = snippet_stream.next().await {
-            if snippet_tx.send(snippet).await.is_err() {
-                break;
-            }
-        }
+        snippet_stream
     }
 }

@@ -1,6 +1,7 @@
 mod cmd;
 mod models;
 mod parser;
+mod tensor;
 mod token;
 mod utils;
 mod worker;
