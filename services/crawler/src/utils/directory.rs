@@ -20,7 +20,7 @@ pub fn get_clone_dir(
     let clone_path = Path::new(root_path).join(owner_name).join(repo_name);
 
     if !clone_path.exists() {
-        fs::create_dir_all(&clone_path);
+        fs::create_dir_all(&clone_path)?;
     }
 
     Ok(clone_path)

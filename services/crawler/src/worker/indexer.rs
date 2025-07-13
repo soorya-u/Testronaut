@@ -1,12 +1,13 @@
 use std::error::Error;
 
 use tokio::sync::mpsc;
-use tokio_stream::wrappers::ReceiverStream;
+use tokio_stream::StreamExt;
 
 use crate::{
     cmd::Cloner,
     models::{queue::QueuePayload, snippet::Snippet},
     parser::CodeParser,
+    tensor::TensorConn,
     token,
 };
 
@@ -29,9 +30,15 @@ pub async fn index_repository(payload: QueuePayload) -> Result<(), Box<dyn Error
 
     let parser = CodeParser::new(clone_path);
 
-    parser.run(tx).await;
+    let mut snippet_stream = parser.run();
 
-    let mut stream = ReceiverStream::new(rx);
+    while let Some(snippet) = snippet_stream.next().await {
+        if tx.send(snippet).await.is_err() {
+            break;
+        }
+    }
 
-    Ok(())
+    let mut tensor_client = TensorConn::new().await?;
+
+    tensor_client.stream(rx).await
 }

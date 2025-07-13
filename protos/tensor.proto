@@ -6,13 +6,13 @@ package testronaut.tensor;
 option csharp_namespace = "TestroTensorClient";
 
 service Tensor {
-  rpc UpsertChunks(ChunkBatch) returns (google.protobuf.Empty) {}
+  rpc UpsertChunks(stream Chunk) returns (google.protobuf.Empty) {}
   rpc GetSimilarChunks(ChunkRequest) returns (ChunkBatch) {}
 }
 
 message ChunkRequest {
   repeated Chunk chunks = 1;
-  int32 similar_chunk_count = 2;
+  uint32 similar_chunk_count = 2;
 }
 
 message ChunkBatch {
@@ -27,7 +27,8 @@ message Chunk {
 message Metadata {
   optional string name = 1;
   optional string type = 2;
-  optional string extension = 3;
-  optional string start_line = 4;
-  optional string end_line = 5;
+  optional string content = 3;
+  optional string extension = 4;
+  optional uint64 start_line = 5;
+  optional uint64 end_line = 6;
 }

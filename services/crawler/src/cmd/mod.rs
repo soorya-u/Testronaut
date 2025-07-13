@@ -1,8 +1,8 @@
+use crate::utils::directory;
+use std::{error::Error, fs, path::PathBuf};
 use tokio::process::Command;
 use tracing::{error, info};
 use url::Url;
-use std::{error::Error, fs, path::PathBuf};
-use crate::utils::directory;
 
 pub struct Cloner<'a> {
     hostname: &'a str,
@@ -26,8 +26,8 @@ impl<'a> Cloner<'a> {
     pub async fn clone_repo(&self, installation_token: String) -> Result<(), Box<dyn Error>> {
         let url = Url::parse(
             format!(
-                "https://x-access-token:{}@github.com/{}/{}",
-                installation_token, self.owner_name, self.repo_name
+                "https://x-access-token:{}@{}/{}/{}.git",
+                installation_token, self.hostname, self.owner_name, self.repo_name
             )
             .as_str(),
         )

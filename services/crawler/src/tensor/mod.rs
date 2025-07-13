@@ -1,0 +1,67 @@
+mod generated;
+
+use async_stream::stream;
+use generated::{tensor_client::TensorClient, Chunk, Metadata};
+use std::{env, error::Error};
+use tokio::sync::mpsc::Receiver;
+use tokio_stream::StreamExt;
+use tokio_stream::{wrappers::ReceiverStream, Stream};
+use tonic::transport::Channel;
+
+use crate::models::snippet::Snippet;
+
+pub struct TensorConn {
+    client: TensorClient<Channel>,
+}
+
+impl TensorConn {
+    pub async fn new() -> Result<Self, Box<dyn Error>> {
+        let url_env = env::var("TOKEN_SERVICE_URL").unwrap();
+
+        let client = TensorClient::connect(url_env).await?;
+
+        Ok(Self { client })
+    }
+
+    pub async fn stream_chunks(rx: Receiver<Snippet>) -> impl Stream<Item = Chunk> {
+        let mut stream = ReceiverStream::new(rx);
+
+        stream! {
+
+          while let Some(snippet) = stream.next().await {
+
+            let content = snippet.snippet_content.clone();
+
+            let metadata = Some(Metadata {
+              name: Some(snippet.snippet_name),
+              r#type: Some(snippet.snippet_type),
+              content: Some(snippet.snippet_content),
+              start_line: Some(snippet.start_line_number as u64),
+              end_line: Some(snippet.end_line_number as u64),
+              extension: Some(snippet.snippet_extension)
+            });
+
+
+            yield Chunk { content, metadata };
+
+          }
+        }
+    }
+
+    pub async fn stream(&mut self, rx: Receiver<Snippet>) -> Result<(), Box<dyn Error>> {
+        let streams = Self::stream_chunks(rx).await;
+
+        let response = self.client.upsert_chunks(streams).await;
+
+        match response {
+            Ok(_) => Ok(()),
+            // TODO: Add Proper Logging
+            Err(e) => Err(format!(
+                "unable to upsert chunks. Code: {}, Message: {}",
+                e.code(),
+                e.message()
+            )
+            .into()),
+        }
+    }
+}
