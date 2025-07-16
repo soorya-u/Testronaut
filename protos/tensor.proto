@@ -11,12 +11,12 @@ service Tensor {
 }
 
 message ChunkRequest {
-  repeated Chunk chunks = 1;
+  Chunk chunk = 1;
   uint32 similar_chunk_count = 2;
 }
 
 message ChunkBatch {
-  Chunk chunk = 1;
+  repeated Chunk chunks = 1;
 }
 
 message Chunk {
@@ -27,8 +27,7 @@ message Chunk {
 message Metadata {
   optional string name = 1;
   optional string type = 2;
-  optional string content = 3;
-  optional string extension = 4;
-  optional uint64 start_line = 5;
-  optional uint64 end_line = 6;
+  optional string extension = 3;
+  optional uint64 start_line = 4;
+  optional uint64 end_line = 5;
 }
