@@ -30,12 +30,11 @@ impl TensorConn {
 
           while let Some(snippet) = stream.next().await {
 
-            let content = snippet.snippet_content.clone();
+            let content = snippet.snippet_content;
 
             let metadata = Some(Metadata {
               name: Some(snippet.snippet_name),
               r#type: Some(snippet.snippet_type),
-              content: Some(snippet.snippet_content),
               start_line: Some(snippet.start_line_number as u64),
               end_line: Some(snippet.end_line_number as u64),
               extension: Some(snippet.snippet_extension)

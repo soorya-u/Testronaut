@@ -43,6 +43,20 @@ services:
       redis:
         condition: service_started
 
+  tensor:
+    build:
+      context: services/tensor
+    container_name: tensor-service
+    env_file:
+      - services/tensor/.env.docker
+    ports:
+      - 6000:6000
+    networks:
+      - app-network
+    depends_on:
+      qdrant:
+        condition: service_started
+
   crawler:
     build:
       context: services/crawler
@@ -107,6 +121,16 @@ services:
       - POSTGRES_USER={POSTGRES_USER:-postgres}
       - POSTGRES_PASSWORD={POSTGRES_PASSWORD:-postgres}
       - POSTGRES_DB={POSTGRES_DB:-testronaut_checkpoints}
+    
+  qdrant:
+    image: qdrant/qdrant
+    ports:
+      - 6333:6333
+      - 6334:6334
+    environment:
+      - QDRANT__SERVICE__API_KEY={QDRANT_API_KEY:-qdraunt-api-key}
+      - QDRANT__SERVICE__READ_ONLY_API_KEY={QDRANT_READONLY_API_KEY:-qdraunt-readonly-api-key}
+      - RUN_MODE=dev
 
 volumes:
   postgres_data:
