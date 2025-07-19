@@ -1,10 +1,10 @@
 from queue import Queue
-from typing import override
+from typing import AsyncIterator, override
 from grpc.aio import ServicerContext
-from typing import AsyncIterator
 from google.protobuf.empty_pb2 import Empty
+from dependency_injector.wiring import inject, Provide
 
-from testro_tensor.database import DBClient
+from testro_tensor.services.database import DatabaseService
 from testro_tensor.generated import (
     TensorServicer,
     Chunk,
@@ -12,15 +12,21 @@ from testro_tensor.generated import (
     ChunkRequest,
     Metadata,
 )
-from testro_tensor.embeddings import CodeTransformer
+from testro_tensor.services.embeddings import EmbeddingService
 
 
 class TensorService(TensorServicer):
-    def __init__(self, queue: Queue[Chunk]) -> None:
+    @inject
+    def __init__(
+        self,
+        queue: Queue[Chunk] = Provide["work_queue"],
+        transformer: EmbeddingService = Provide["embedding_service"],
+        db: DatabaseService = Provide["database_service"]
+    ) -> None:
         super().__init__()
         self.queue = queue
-        self.transformer = CodeTransformer()
-        self.db = DBClient()
+        self.transformer = transformer
+        self.db = db
 
     @override
     async def UpsertChunks(

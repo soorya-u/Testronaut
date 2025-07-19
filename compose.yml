@@ -131,10 +131,13 @@ services:
       - QDRANT__SERVICE__API_KEY={QDRANT_API_KEY:-qdraunt-api-key}
       - QDRANT__SERVICE__READ_ONLY_API_KEY={QDRANT_READONLY_API_KEY:-qdraunt-readonly-api-key}
       - RUN_MODE=dev
+    volumes:
+      - qdrant_data:/qdrant/storage
 
 volumes:
   postgres_data:
   redis_data:
+  qdrant_data:
 
 networks:
   app-network:

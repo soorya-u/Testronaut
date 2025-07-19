@@ -1,12 +1,20 @@
 import enum
 
+from pydantic import BaseModel
+
 
 # TODO: Add Models Later
-class ModelType(enum.Enum):
+class Model(enum.Enum):
     GraphCodeBERT = "microsoft/graphcodebert-base"
     CodeT5Plus = ""
     UniXcoder = ""
 
-vector_size: dict[ModelType, int] = {ModelType.GraphCodeBERT: 768}
 
-EMBEDDING_MODEL_NAME = ModelType.GraphCodeBERT
+class ModelConfig(BaseModel):
+    model: Model
+    vector_size: int
+
+
+model_mapper: dict[str, ModelConfig] = {
+    "graphcodebert": ModelConfig(model=Model.GraphCodeBERT, vector_size=768)
+}
