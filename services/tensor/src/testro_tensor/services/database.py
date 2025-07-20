@@ -1,4 +1,3 @@
-import asyncio
 from typing import Any
 from qdrant_client.async_qdrant_client import AsyncQdrantClient as QdrantClient
 from qdrant_client.http.exceptions import UnexpectedResponse
