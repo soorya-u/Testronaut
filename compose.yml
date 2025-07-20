@@ -46,11 +46,15 @@ services:
   tensor:
     build:
       context: services/tensor
+      args:
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL}
     container_name: tensor-service
     env_file:
       - services/tensor/.env.docker
     ports:
       - 6000:6000
+    volumes:
+      - hf_model_cache:/app/.cache/huggingface
     networks:
       - app-network
     depends_on:
@@ -103,6 +107,8 @@ services:
     ports:
       - 6379:6379
       - 8001:8001
+    environment:
+      - REDIS_ARGS=--requirepass ${REDIS_DATABASE_PASSWORD}
     volumes:
       - redis_data:/data
     networks:
@@ -111,16 +117,16 @@ services:
   postgres:
     image: postgres:15
     container_name: postgres
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
     ports:
       - 5432:5432
+    environment:
+      - POSTGRES_USER=${POSTGRES_DATABASE_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_DATABASE_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DATABASE_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - app-network
-    environment:
-      - POSTGRES_USER={POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD={POSTGRES_PASSWORD:-postgres}
-      - POSTGRES_DB={POSTGRES_DB:-testronaut_checkpoints}
     
   qdrant:
     image: qdrant/qdrant
@@ -128,9 +134,9 @@ services:
       - 6333:6333
       - 6334:6334
     environment:
-      - QDRANT__SERVICE__API_KEY={QDRANT_API_KEY:-qdraunt-api-key}
-      - QDRANT__SERVICE__READ_ONLY_API_KEY={QDRANT_READONLY_API_KEY:-qdraunt-readonly-api-key}
-      - RUN_MODE=dev
+      - QDRANT__SERVICE__API_KEY=${QDRANT_DATABASE_API_KEY}
+      - QDRANT__SERVICE__READ_ONLY_API_KEY=${QDRANT_DATABASE_READONLY_API_KEY}
+      - RUN_MODE=${QDRANT_DATABASE_RUN_MODE:-dev}
     volumes:
       - qdrant_data:/qdrant/storage
 
@@ -138,6 +144,7 @@ volumes:
   postgres_data:
   redis_data:
   qdrant_data:
+  hf_model_cache:
 
 networks:
   app-network:

@@ -13,7 +13,7 @@ class Container(DeclarativeContainer):
     work_queue = Singleton(Queue[Chunk])
 
     embedding_service = Singleton(
-        EmbeddingService, model_name=config.MODEL_CONFIG.model
+        EmbeddingService, model_name=config.MODEL_CONFIG.model_name
     )
     database_service = Singleton(
         DatabaseService,

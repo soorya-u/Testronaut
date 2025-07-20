@@ -1,6 +1,14 @@
-FROM python:3.13-alpine
+FROM python:3.12-slim
 
-RUN apk add --no-cache build-base libffi-dev openssl-dev
+RUN apt-get update && apt-get install -y --no-install-recommends \
+build-essential \
+git \
+curl \
+libffi-dev \
+libssl-dev \
+rustc \
+cargo \
+&& rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -13,5 +21,12 @@ RUN uv pip install --system --no-cache -e .
 COPY . .
 
 ENV PYTHONPATH=src
+ENV HF_HOME=/app/.cache/huggingface
 
-ENTRYPOINT ["python3", "src/testronaut/main.py"]
+ARG EMBEDDING_MODEL
+
+ENV EMBEDDING_MODEL=${EMBEDDING_MODEL}
+
+RUN python3 src/testro_tensor/scripts/init.py
+
+ENTRYPOINT ["python3", "src/testro_tensor/main.py"]
