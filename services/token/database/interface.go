@@ -13,7 +13,7 @@ type Database interface {
 
 func Factory() (Database, error) {
 
-	databaseUrl := os.Getenv("DATABASE_URL")
+	databaseUrl := os.Getenv("CACHE_DATABASE_URL")
 	return createRedisDatabase(databaseUrl)
 
 }
