@@ -4,17 +4,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import dev.soorya_u.testronaut_webhook.enums.TestronautEvent;
 import dev.soorya_u.testronaut_webhook.models.CrawlerEvent;
 import dev.soorya_u.testronaut_webhook.models.CrawlerPayload;
 import dev.soorya_u.testronaut_webhook.services.PublisherService;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @RestController
+@Validated
 @RequestMapping("/testro/hook")
 public class TestroController {
 
@@ -29,20 +34,10 @@ public class TestroController {
   @PostMapping
   public ResponseEntity<Void> handleWebhook(
       @RequestBody CrawlerEvent crawlerEvent,
-      @RequestHeader("X-Testronaut-Event") String testronautEvent,
-      @RequestHeader("X-Testronaut-Secret") String testronautSecret) {
+      @RequestHeader("X-Testronaut-Event") @NotNull(message = "no event found") TestronautEvent testronautEvent,
+      @RequestHeader("X-Testronaut-Secret") @NotBlank(message = "no authentication") String testronautSecret) {
 
     try {
-
-      if (testronautEvent == null || testronautEvent.isBlank()) {
-        log.error("no event found");
-        return ResponseEntity.badRequest().build();
-      }
-
-      if (!"repository_registration".equals(testronautEvent)) {
-        log.debug("not a required event: {}", testronautEvent);
-        return ResponseEntity.noContent().build();
-      }
 
       Long installationId = crawlerEvent.getInstallationId();
       String ownerName = crawlerEvent.getOwnerName();

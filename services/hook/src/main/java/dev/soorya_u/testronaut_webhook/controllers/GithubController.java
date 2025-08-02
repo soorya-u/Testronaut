@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -17,8 +18,10 @@ import dev.soorya_u.testronaut_webhook.models.PullRequestEvent;
 import dev.soorya_u.testronaut_webhook.models.PullRequestPayload;
 import dev.soorya_u.testronaut_webhook.models.WorkflowEvent;
 import dev.soorya_u.testronaut_webhook.services.PublisherService;
+import jakarta.validation.constraints.NotBlank;
 
 @RestController
+@Validated
 @RequestMapping("/github/hook")
 public class GithubController {
 
@@ -34,13 +37,8 @@ public class GithubController {
   @PostMapping
   public ResponseEntity<Void> handleWebhook(
       @RequestBody String eventPayload,
-      @RequestHeader("X-GitHub-Event") String githubEvent) {
+      @RequestHeader("X-GitHub-Event") @NotBlank(message = "no event found") String githubEvent) {
     try {
-
-      if (githubEvent == null || githubEvent.isBlank()) {
-        log.error("no event found");
-        return ResponseEntity.badRequest().build();
-      }
 
       if (!"pull_request".equals(githubEvent) && !"workflow_run".equals(githubEvent)) {
         log.debug("not a required event: {}", githubEvent);
