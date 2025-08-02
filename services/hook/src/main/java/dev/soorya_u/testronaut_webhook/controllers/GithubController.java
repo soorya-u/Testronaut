@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.soorya_u.testronaut_webhook.interfaces.IEvent;
 import dev.soorya_u.testronaut_webhook.models.PullRequestEvent;
 import dev.soorya_u.testronaut_webhook.models.PullRequestPayload;
+import dev.soorya_u.testronaut_webhook.models.WorkflowEvent;
 import dev.soorya_u.testronaut_webhook.services.PublisherService;
 
 @RestController
@@ -63,27 +64,7 @@ public class GithubController {
         Long installationId = prEvent.getInstallationId();
         String ownerName = prEvent.getOwnerName();
         String repoName = prEvent.getRepoName();
-        int prNumber = prEvent.getNumber();
-
-        if (installationId <= 0) {
-          log.error("invalid installation id");
-          return ResponseEntity.badRequest().build();
-        }
-
-        if (ownerName == null || ownerName.isBlank()) {
-          log.error("invalid owner name");
-          return ResponseEntity.badRequest().build();
-        }
-
-        if (repoName == null || repoName.isBlank()) {
-          log.error("invalid repo name");
-          return ResponseEntity.badRequest().build();
-        }
-
-        if (prNumber <= 0) {
-          log.error("invalid pr number");
-          return ResponseEntity.badRequest().build();
-        }
+        int prNumber = prEvent.getPrNumber();
 
         PullRequestPayload payload = new PullRequestPayload(
             installationId,
@@ -109,7 +90,7 @@ public class GithubController {
   private IEvent parseEvent(String eventType, String payload) throws IllegalArgumentException, Exception {
     return switch (eventType) {
       case "pull_request" -> objectMapper.readValue(payload, PullRequestEvent.class);
-      case "workflow_run" -> objectMapper.readValue(payload, PullRequestEvent.class);
+      case "workflow_run" -> objectMapper.readValue(payload, WorkflowEvent.class);
       default -> throw new IllegalArgumentException("Unsupported GitHub event type: " + eventType);
     };
   }

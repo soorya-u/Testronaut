@@ -1,12 +1,14 @@
 package dev.soorya_u.testronaut_webhook.models;
 
 import dev.soorya_u.testronaut_webhook.interfaces.IEvent;
+import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 @Data
 public class PullRequestEvent implements IEvent {
   private String action;
-  private Integer number;
+  @Min(value = 1, message = "PR number must be greater than 0")
+  private Integer prNumber;
   private Repository repository;
   private Installation installation;
 
@@ -25,7 +27,7 @@ public class PullRequestEvent implements IEvent {
   }
 
   public Integer getPrNumber() {
-    return number;
+    return prNumber;
   }
 
 }
