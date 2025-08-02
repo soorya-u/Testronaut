@@ -17,9 +17,8 @@ class Container(DeclarativeContainer):
     )
     database_service = Singleton(
         DatabaseService,
-        grpc_host=config.QDRANT_DATABASE_GRPC_HOST,
-        grpc_port=config.QDRANT_DATABASE_GRPC_PORT,
+        grpc_url=config.QDRANT_DATABASE_GRPC_URL,
         api_key=config.QDRANT_DATABASE_API_KEY,
-        collection_name=config.QDRANT_DATBASE_COLLECTION_NAME,
+        collection_name=config.QDRANT_DATABASE_COLLECTION_NAME,
         vector_size=config.MODEL_CONFIG.vector_size,
     )

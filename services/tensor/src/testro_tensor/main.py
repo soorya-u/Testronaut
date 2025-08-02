@@ -27,7 +27,7 @@ async def serve():
     add_service_to_server(TensorService(), server)
 
     # TODO: Need to make it secure in prod
-    port = container.config.PORT or 6000
+    port = container.config.PORT()
     server.add_insecure_port(f"[::]:{port}")
     await server.start()
 

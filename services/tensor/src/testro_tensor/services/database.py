@@ -1,4 +1,5 @@
 from typing import Any
+from urllib.parse import urlparse
 from qdrant_client.async_qdrant_client import AsyncQdrantClient as QdrantClient
 from qdrant_client.http.exceptions import UnexpectedResponse
 from qdrant_client.http.models import VectorParams, Distance, PointStruct
@@ -7,14 +8,19 @@ from qdrant_client.http.models import VectorParams, Distance, PointStruct
 class DatabaseService:
     def __init__(
         self,
-        grpc_host: str,
-        grpc_port: int,
+        grpc_url: str,
         api_key: str,
         collection_name: str,
         vector_size: int,
     ):
+        parsed_url = urlparse(grpc_url)
+
         client = QdrantClient(
-            prefer_grpc=True, port=grpc_port, host=grpc_host, api_key=api_key
+            prefer_grpc=True,
+            port=parsed_url.port,
+            host=parsed_url.hostname,
+            api_key=api_key,
+            https=False,
         )
 
         self.client = client
