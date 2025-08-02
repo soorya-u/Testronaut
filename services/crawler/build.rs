@@ -1,6 +1,7 @@
 use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    tonic_build::compile_protos("protos/*.proto")?;
+    tonic_build::compile_protos("protos/token.proto")?;
+    tonic_build::compile_protos("protos/tensor.proto")?;
     Ok(())
 }
