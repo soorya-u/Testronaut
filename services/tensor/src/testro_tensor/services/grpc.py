@@ -1,3 +1,4 @@
+import logging
 from queue import Queue
 from typing import AsyncIterator, override
 from grpc.aio import ServicerContext
@@ -14,6 +15,8 @@ from testro_tensor.generated import (
 )
 from testro_tensor.services.embeddings import EmbeddingService
 
+log = logging.getLogger(__name__)
+
 
 class TensorService(TensorServicer):
     @inject
@@ -21,7 +24,7 @@ class TensorService(TensorServicer):
         self,
         queue: Queue[Chunk] = Provide["work_queue"],
         transformer: EmbeddingService = Provide["embedding_service"],
-        db: DatabaseService = Provide["database_service"]
+        db: DatabaseService = Provide["database_service"],
     ) -> None:
         super().__init__()
         self.queue = queue
@@ -32,8 +35,12 @@ class TensorService(TensorServicer):
     async def UpsertChunks(
         self, request_iterator: AsyncIterator[Chunk], context: ServicerContext
     ) -> Empty:
+        log.debug("recieved upsert request")
+
         async for request in request_iterator:
             self.queue.put(request)
+
+        log.debug("completed upsert request")
 
         return Empty()
 

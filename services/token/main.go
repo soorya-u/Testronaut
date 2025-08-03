@@ -25,7 +25,7 @@ func main() {
 
 	grpcServer := handlers.GetGrpcServer(db, atr)
 
-	log.Println("Database gRPC Server started at PORT", port)
+	log.Println("Token gRPC Server started at PORT", port)
 
 	if err := grpcServer.Serve(lis); err != nil {
 		log.Fatalf("Unable to gRPC Server: %v", err)

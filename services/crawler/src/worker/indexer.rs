@@ -2,6 +2,7 @@ use std::error::Error;
 
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
+use tracing::{debug, error};
 
 use crate::{
     cmd::Cloner,
@@ -12,6 +13,11 @@ use crate::{
 };
 
 pub async fn index_repository(payload: QueuePayload) -> Result<(), Box<dyn Error>> {
+    debug!(
+        "new payload recieved from {} by {} for {}",
+        &payload.hostname, &payload.owner_name, &payload.repo_name
+    );
+
     let cloner = Cloner::new(&payload.hostname, &payload.owner_name, &payload.repo_name);
 
     let token = token::get_token(
@@ -33,7 +39,8 @@ pub async fn index_repository(payload: QueuePayload) -> Result<(), Box<dyn Error
     let mut snippet_stream = parser.run();
 
     while let Some(snippet) = snippet_stream.next().await {
-        if tx.send(snippet).await.is_err() {
+        if let Err(err) = tx.send(snippet).await {
+            error!("Failed to send snippet: {}", err);
             break;
         }
     }

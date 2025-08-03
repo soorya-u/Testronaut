@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"time"
@@ -13,6 +14,8 @@ import (
 )
 
 func (s *server) GetGithubToken(ctx context.Context, payload *pb.TokenRequest) (*pb.TokenResponse, error) {
+
+	slog.Debug("recieved github token request")
 
 	hostname := payload.GetHostname()
 	ownerName := payload.GetOwnerName()

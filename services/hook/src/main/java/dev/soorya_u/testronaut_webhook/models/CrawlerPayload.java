@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 public class CrawlerPayload implements IPayload {
+  private String hostname;
   private Long installationId;
   private String ownerName;
   private String repositoryName;

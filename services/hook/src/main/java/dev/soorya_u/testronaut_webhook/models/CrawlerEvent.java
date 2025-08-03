@@ -13,6 +13,10 @@ public class CrawlerEvent implements IEvent {
     return installation != null ? installation.getId() : null;
   }
 
+  public String getHostname() {
+    return repository != null ? repository.getHostname() : null;
+  }
+
   public String getOwnerName() {
     return repository != null && repository.getOwner() != null
         ? repository.getOwner().getLogin()

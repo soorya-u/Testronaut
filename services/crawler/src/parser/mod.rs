@@ -8,7 +8,7 @@ use futures::StreamExt;
 use ignore::WalkBuilder;
 use tokio::{fs, sync::mpsc};
 use tokio_stream::{wrappers::ReceiverStream, Stream};
-use tracing::error;
+use tracing::{error, debug};
 use tree_sitter::Parser;
 
 const MAX_FILE_SIZE: u64 = 1_000_000;
@@ -90,6 +90,9 @@ impl CodeParser {
     }
 
     pub fn run(self) -> Pin<Box<dyn Stream<Item = Snippet> + Send>> {
+
+        debug!("started parsing files");
+
         let tx_clone = self.tx.clone();
         let clone_path = self.clone_path.clone();
 

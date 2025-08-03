@@ -39,29 +39,20 @@ public class TestroController {
 
     try {
 
+      // TODO: Validate Testronaut Secret
+
       Long installationId = crawlerEvent.getInstallationId();
       String ownerName = crawlerEvent.getOwnerName();
       String repoName = crawlerEvent.getRepoName();
-
-      if (installationId <= 0) {
-        log.error("invalid installation id");
-        return ResponseEntity.badRequest().build();
-      }
-
-      if (ownerName == null || ownerName.isBlank()) {
-        log.error("invalid owner name");
-        return ResponseEntity.badRequest().build();
-      }
-
-      if (repoName == null || repoName.isBlank()) {
-        log.error("invalid repo name");
-        return ResponseEntity.badRequest().build();
-      }
+      String hostname = crawlerEvent.getHostname();
 
       CrawlerPayload payload = new CrawlerPayload(
+          hostname,
           installationId,
           ownerName,
           repoName);
+
+      log.debug("created crawler payload");
 
       publisherService.pushRepositoryRegistration(payload);
       log.debug("pushed payload to queue");
@@ -69,7 +60,7 @@ public class TestroController {
       return ResponseEntity.noContent().build();
 
     } catch (Exception e) {
-      log.debug("something went wrong: {}", e);
+      log.error("something went wrong: {}", e);
       return ResponseEntity.internalServerError().build();
     }
   }

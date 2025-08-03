@@ -1,9 +1,9 @@
-use std::{env, error::Error, str::FromStr};
+use std::{env, error::Error};
 
 mod generated;
 
 use generated::{token_client::TokenClient, TokenRequest};
-use tonic::transport::Uri;
+use tracing::debug;
 
 pub async fn get_token(
     hostname: &str,
@@ -11,11 +11,16 @@ pub async fn get_token(
     repository_name: &str,
     installation_id: u64,
 ) -> Result<String, Box<dyn Error>> {
+    debug!(
+        "getting token from token service with host {}, owner: {}, repo: {}",
+        hostname, owner_name, repository_name
+    );
+
     let url_env = env::var("TOKEN_SERVICE_URL").unwrap();
 
-    let token_service_url = Uri::from_str(&url_env).unwrap();
+    let channel = tonic::transport::Channel::from_shared(url_env)?.connect().await?;
 
-    let mut client = TokenClient::connect(token_service_url).await?;
+    let mut client = TokenClient::new(channel);
 
     let request = tonic::Request::new(TokenRequest {
         hostname: Some(hostname).filter(|h| !h.is_empty()).map(Into::into),
@@ -25,6 +30,11 @@ pub async fn get_token(
     });
 
     let res = client.get_github_token(request).await?.into_inner();
+
+    debug!(
+        "token recieved from token service with host {}, owner: {}, repo: {}",
+        hostname, owner_name, repository_name
+    );
 
     return Ok(res.token);
 }

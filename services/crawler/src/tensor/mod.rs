@@ -7,6 +7,7 @@ use tokio::sync::mpsc::Receiver;
 use tokio_stream::StreamExt;
 use tokio_stream::{wrappers::ReceiverStream, Stream};
 use tonic::transport::Channel;
+use tracing::debug;
 
 use crate::models::snippet::Snippet;
 
@@ -48,6 +49,8 @@ impl TensorConn {
     }
 
     pub async fn stream(&mut self, rx: Receiver<Snippet>) -> Result<(), Box<dyn Error>> {
+        debug!("started streaming to tensor service");
+
         let streams = Self::stream_chunks(rx).await;
 
         let response = self.client.upsert_chunks(streams).await;
