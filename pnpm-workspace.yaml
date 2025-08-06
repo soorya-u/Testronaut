@@ -1,0 +1,4 @@
+packages:
+  - "services/web"
+  - "services/server"
+  - "packages/*"
