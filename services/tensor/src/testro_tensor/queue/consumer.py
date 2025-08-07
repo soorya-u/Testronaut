@@ -1,8 +1,6 @@
 import asyncio
-from queue import Queue
-import queue
-import threading
-from typing import override
+import logging
+from asyncio import Queue
 from uuid import uuid4
 from qdrant_client.http.models import PointStruct
 from dependency_injector.wiring import inject, Provide
@@ -11,9 +9,12 @@ from testro_tensor.services.embeddings import EmbeddingService
 
 from testro_tensor.services.database import DatabaseService
 from testro_tensor.generated import Chunk
+from testro_tensor.constants.metadata import metadata_fields
+
+logger = logging.getLogger(__name__)
 
 
-class ChunkConsumer(threading.Thread):
+class ChunkConsumer:
     @inject
     def __init__(
         self,
@@ -31,35 +32,40 @@ class ChunkConsumer(threading.Thread):
         self.batch_size = batch_size
         self.queue_timeout_seconds = queue_timeout_seconds
 
-    @override
-    def run(self) -> None:
+    async def consume(self) -> None:
         batch: list[Chunk] = []
         while True:
             try:
-                item = self.queue.get(timeout=self.queue_timeout_seconds)
+                item = await asyncio.wait_for(
+                    self.queue.get(), timeout=self.queue_timeout_seconds
+                )
 
                 batch.append(item)
 
-                if len(batch) < self.batch_size:
-                    continue
+                if len(batch) >= self.batch_size:
+                    await self._process_batch(batch=batch)
+                    batch.clear()
 
-                asyncio.run(self._process_batch(batch=batch))
-
-            except queue.Empty:
+            except asyncio.TimeoutError:
                 if batch:
-                    asyncio.run(self._process_batch(batch=batch))
+                    await self._process_batch(batch=batch)
+                    batch.clear()
 
     async def _process_batch(self, batch: list[Chunk]):
         contents = [b.content for b in batch]
-        embeddings = self.transformer.get_embeddings(contents)
+        embeddings = await self.transformer.get_embeddings(contents)
         metadatas = [b.metadata for b in batch]
         points: list[PointStruct] = []
 
         for content, embedding, metadata in zip(contents, embeddings, metadatas):
+            metadata_dict = {
+                k: getattr(metadata, k) for k in metadata_fields if hasattr(metadata, k)
+            }
+
             point = self.db.get_points(
                 id=str(uuid4()),
                 embedding=embedding,
-                metadata={"content": content, **vars(metadata)},
+                metadata={"content": content, **metadata_dict},
             )
             points.append(point)
 

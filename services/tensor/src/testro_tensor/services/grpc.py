@@ -1,5 +1,5 @@
 import logging
-from queue import Queue
+from asyncio import Queue
 from typing import AsyncIterator, override
 from grpc.aio import ServicerContext
 from google.protobuf.empty_pb2 import Empty
@@ -38,7 +38,7 @@ class TensorService(TensorServicer):
         log.debug("recieved upsert request")
 
         async for request in request_iterator:
-            self.queue.put(request)
+            await self.queue.put(request)
 
         log.debug("completed upsert request")
 
@@ -48,14 +48,14 @@ class TensorService(TensorServicer):
     async def GetSimilarChunks(
         self, request: ChunkRequest, context: ServicerContext
     ) -> ChunkBatch:
-        embedding = self.transformer.get_embeddings([request.chunk.content])
+        embedding = await self.transformer.get_embeddings([request.chunk.content])
         # TODO: Search by Owner Name and Repo Name
         points = await self.db.search_chunks(embedding, request.similar_chunk_count)
 
         chunks: list[Chunk] = []
 
         chunks = [
-            Chunk(content=point["content"], metadata=Metadata(*point))
+            Chunk(content=point["content"], metadata=Metadata(**point))
             for point in points
         ]
 

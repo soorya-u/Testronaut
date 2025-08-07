@@ -1,4 +1,4 @@
-from queue import Queue
+from asyncio import Queue
 from dependency_injector.containers import DeclarativeContainer
 from dependency_injector.providers import Configuration, Singleton
 from testro_tensor.config.settings import AppConfig

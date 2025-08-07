@@ -7,8 +7,8 @@ from testro_tensor.services.grpc import TensorService
 from testro_tensor.container.provider import Container
 from testro_tensor.generated import add_service_to_server
 
-logging.basicConfig(level=logging.INFO)
-log = logging.getLogger(__name__)
+logging.basicConfig(level=logging.DEBUG)
+logger = logging.getLogger(__name__)
 
 
 async def serve():
@@ -20,8 +20,8 @@ async def serve():
         modules=["testro_tensor.services.grpc", "testro_tensor.queue.consumer"]
     )
 
-    consumer_thread = ChunkConsumer()
-    consumer_thread.start()
+    consumer = ChunkConsumer()
+    asyncio.create_task(consumer.consume())
 
     server = grpc.aio.server()
     add_service_to_server(TensorService(), server)
@@ -31,7 +31,7 @@ async def serve():
     server.add_insecure_port(f"[::]:{port}")
     await server.start()
 
-    log.info(f"Async gRPC server started on port {port}")
+    logger.info(f"Async gRPC server started on port {port}")
     await server.wait_for_termination()
 
 
