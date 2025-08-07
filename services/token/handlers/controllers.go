@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/url"
 	"time"
@@ -11,11 +10,14 @@ import (
 	"github.com/google/go-github/v29/github"
 	"github.com/soorya-u/testronaut/testro-token/database"
 	pb "github.com/soorya-u/testronaut/testro-token/generated"
+	"github.com/soorya-u/testronaut/testro-token/utils"
 )
 
 func (s *server) GetGithubToken(ctx context.Context, payload *pb.TokenRequest) (*pb.TokenResponse, error) {
 
-	slog.Debug("recieved github token request")
+	logger := utils.GetLoggerInstance()
+
+	logger.Debug("recieved github token request")
 
 	hostname := payload.GetHostname()
 	ownerName := payload.GetOwnerName()
@@ -35,8 +37,9 @@ func (s *server) GetGithubToken(ctx context.Context, payload *pb.TokenRequest) (
 	)
 
 	if token, err := s.db.Get(key); err != nil {
-		fmt.Printf("error getting redis data: %v", err)
+		logger.Debug("error getting redis data", "error", err)
 	} else if token != "" {
+		logger.Debug("redis token cache hit. sending back the cached value")
 		return &pb.TokenResponse{
 			Token: token,
 		}, nil
@@ -46,7 +49,7 @@ func (s *server) GetGithubToken(ctx context.Context, payload *pb.TokenRequest) (
 
 	client := github.NewClient(&http.Client{Transport: &atr})
 
-	if hostname != "" {
+	if provider != "github.com" {
 		u, err := url.Parse("https://" + hostname)
 		if err != nil {
 			return nil, fmt.Errorf("invalid hostname")
@@ -57,20 +60,25 @@ func (s *server) GetGithubToken(ctx context.Context, payload *pb.TokenRequest) (
 		atr.BaseURL = enterpriseUrl
 		client, err = github.NewEnterpriseClient(enterpriseUrl, enterpriseUrl, &http.Client{Transport: &atr})
 		if err != nil {
+			logger.Error("unable to create enterprise client", "error", err)
 			return nil, fmt.Errorf("unable to create enterprise client: %v", err)
 		}
 	}
 
 	response, _, err := client.Apps.CreateInstallationToken(ctx, installationId, nil)
 	if err != nil {
+		logger.Error("unable to create installation token", "error", err)
 		return nil, fmt.Errorf("unable to create installation token: %v", err)
 	}
 
 	if response.GetToken() == "" || response.GetExpiresAt().IsZero() {
+		logger.Error("no token or expiry available")
 		return nil, fmt.Errorf("no token or expiry available")
 	}
 
 	token := response.GetToken()
+	logger.Debug("recieved token from github")
+
 	// Adding 5 minutes to make sure the token doesnt expire after cached token has been sent to other services
 	expiry := response.GetExpiresAt().Sub(time.Now().Add(time.Minute * 5))
 

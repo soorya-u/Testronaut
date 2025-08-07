@@ -1,7 +1,7 @@
 package main
 
 import (
-	"log"
+	"os"
 
 	"github.com/soorya-u/testronaut/testro-token/clients"
 	"github.com/soorya-u/testronaut/testro-token/database"
@@ -13,21 +13,26 @@ func main() {
 	utils.LoadEnv()
 	lis, port := utils.GetListener()
 
+	logger := utils.GetLoggerInstance()
+
 	db, err := database.Factory()
 	if err != nil {
-		log.Fatalf("Unable to initiate database: %v", err)
+		logger.Error("Unable to initiate database", "error", err)
+		os.Exit(1)
 	}
 
 	atr, err := clients.InitGithubAppTransport()
 	if err != nil {
-		log.Fatalf("Unable to initiate github creds: %v", err)
+		logger.Error("Unable to initiate github creds", "error", err)
+		os.Exit(1)
 	}
 
 	grpcServer := handlers.GetGrpcServer(db, atr)
 
-	log.Println("Token gRPC Server started at PORT", port)
+	logger.Info("Token gRPC Server started", "port", port)
 
 	if err := grpcServer.Serve(lis); err != nil {
-		log.Fatalf("Unable to gRPC Server: %v", err)
+		logger.Error("Unable to gRPC Server", "error", err)
+		os.Exit(1)
 	}
 }

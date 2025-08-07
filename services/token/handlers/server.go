@@ -15,6 +15,7 @@ type server struct {
 }
 
 func GetGrpcServer(db database.Database, atr *ghinstallation.AppsTransport) *grpc.Server {
+	// TODO: Create a Secure Connection
 	grpcServer := grpc.NewServer()
 	pb.RegisterTokenServer(grpcServer, &server{db: db, githubAtr: atr})
 	return grpcServer
