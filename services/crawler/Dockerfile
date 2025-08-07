@@ -21,9 +21,11 @@ COPY . .
 
 RUN cargo build --release --target x86_64-unknown-linux-musl --features docker
 
-FROM scratch AS prod
+FROM alpine:3.20 AS prod
 
 WORKDIR /app
+
+RUN apk add --no-cache git
 
 COPY --from=builder /app/target/x86_64-unknown-linux-musl/release/testro-crawler ./main
 

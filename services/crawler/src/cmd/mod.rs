@@ -1,7 +1,7 @@
 use crate::utils::directory;
 use std::{error::Error, fs, path::PathBuf};
 use tokio::process::Command;
-use tracing::{debug, error, info};
+use tracing::{debug, error};
 use url::Url;
 
 pub struct Cloner<'a> {
@@ -32,16 +32,29 @@ impl<'a> Cloner<'a> {
             )
         );
 
-        let url = Url::parse(
-            format!(
-                "https://x-access-token:{}@{}/{}/{}.git",
-                installation_token, self.hostname, self.owner_name, self.repo_name
-            )
-            .as_str(),
-        )
-        .unwrap();
+        let url_str = format!(
+            "https://x-access-token:{}@{}/{}/{}.git",
+            installation_token, self.hostname, self.owner_name, self.repo_name
+        );
 
-        let clone_path = self.path.to_str().unwrap();
+        let url = Url::parse(&url_str).map_err(|e| {
+            error!("Failed to parse URL '{}': {}", url_str, e);
+            e
+        })?;
+
+        debug!(
+            "cloning the repository: {}",
+            format!(
+                "https://{}/{}/{}",
+                self.hostname, self.owner_name, self.repo_name
+            )
+        );
+
+        let clone_path = self.path.to_str().ok_or_else(|| {
+            let msg = format!("Failed to convert clone path to string: {:?}", self.path);
+            error!("{}", msg);
+            msg
+        })?;
 
         let status = Command::new("git")
             .args([
@@ -52,7 +65,11 @@ impl<'a> Cloner<'a> {
                 clone_path,
             ])
             .status()
-            .await?;
+            .await
+            .map_err(|e| {
+                error!("error while executing command: {:?}", e);
+                e
+            })?;
 
         if status.success() {
             debug!(
@@ -64,6 +81,7 @@ impl<'a> Cloner<'a> {
             );
             Ok(())
         } else {
+            error!("Git clone command failed with status: {:?}", status);
             Err("Failed to clone repo".into())
         }
     }
@@ -73,7 +91,7 @@ impl<'a> Drop for Cloner<'a> {
     fn drop(&mut self) {
         let parent_path = self.path.parent().unwrap();
         match fs::remove_dir_all(parent_path) {
-            Ok(_) => info!("Successfully removed directory"),
+            Ok(_) => debug!("Successfully removed directory"),
             Err(e) => error!("unable to remove directory: {}", e),
         }
     }

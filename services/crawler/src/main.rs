@@ -13,7 +13,7 @@ use std::env;
 use std::error::Error;
 use tokio;
 use tracing::{error, info};
-use tracing_subscriber;
+use tracing_subscriber::{self, fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
 use models::queue::QueuePayload;
 use worker::indexer;
@@ -26,7 +26,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
         env::set_var("RUST_LOG", "info");
     }
 
-    tracing_subscriber::fmt::init();
+    tracing_subscriber::registry()
+        .with(EnvFilter::from_default_env())
+        .with(fmt::layer())
+        .init();
 
     let addr = env::var("RABBITMQ_URL").unwrap_or("amqp://127.0.0.1:5672/%2f".into());
     let queue_name = env::var("RABBITMQ_QUEUE_NAME").unwrap_or("crawler_queue".into());
@@ -61,14 +64,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
         match delivery {
             Ok(delivery) => match serde_json::from_slice::<QueuePayload>(&delivery.data) {
                 Ok(payload) => {
-                    info!("Parsed struct: {:?}", payload);
                     if let Ok(_) = indexer::index_repository(payload).await {
                         delivery.ack(BasicAckOptions::default()).await?;
                     }
                 }
 
                 Err(e) => {
-                    error!("Failed to parse message: {}", e);
+                    error!("Failed to parse message: {:?}", e);
                 }
             },
             Err(error) => {

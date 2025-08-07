@@ -8,7 +8,7 @@ use futures::StreamExt;
 use ignore::WalkBuilder;
 use tokio::{fs, sync::mpsc};
 use tokio_stream::{wrappers::ReceiverStream, Stream};
-use tracing::{error, debug};
+use tracing::{debug, error};
 use tree_sitter::Parser;
 
 const MAX_FILE_SIZE: u64 = 1_000_000;
@@ -47,25 +47,40 @@ impl CodeParser {
             let mut stream = ReceiverStream::new(self.rx);
 
             while let Some(path) = stream.next().await {
+
+                let path_str = path.to_str().unwrap_or("error getting path");
+
+                debug!("parsing {:?}", path_str);
+
                 if let Ok(metadata) = fs::metadata(&path).await {
                     if metadata.len() > MAX_FILE_SIZE {
-                        continue;
+                         debug!("file size exceeded for {:?}", path_str);
+                        continue
                     }
                 }
 
                 let ext = match path.extension().and_then(|e| e.to_str()) {
                     Some(e) if ALLOWED_EXTS.contains(&e) => e,
-                    _ => continue,
+                    _ => {
+                        debug!("extention not allowed {:?}", path_str);
+                        continue
+                    }
                 };
 
                 let lang = match extension::get_language_by_extension(ext) {
                     Some(l) => l,
-                    None => continue,
+                    None => {
+                        debug!("language not supported {:?}", path_str);
+                        continue
+                    },
                 };
 
                 let content = match fs::read_to_string(&path).await {
                     Ok(c) => c,
-                    Err(_) => continue,
+                    Err(err) => {
+                        error!("unable to read file: {:?}", err);
+                        continue
+                    },
                 };
 
                 if parser.set_language(&lang).is_err() {
@@ -75,12 +90,17 @@ impl CodeParser {
 
                 let tree = match parser.parse(&content, None) {
                     Some(t) => t,
-                    None => continue,
+                    None => {
+                        debug!("tree not found");
+                        continue
+                    }
                 };
 
                 let root_node = tree.root_node();
 
                 let snippets = extract_snippets(&root_node, content.as_bytes(), ext).await;
+
+                debug!("extracted snippets {:?}", snippets);
 
                 for snippet in snippets {
                     yield snippet;
@@ -90,7 +110,6 @@ impl CodeParser {
     }
 
     pub fn run(self) -> Pin<Box<dyn Stream<Item = Snippet> + Send>> {
-
         debug!("started parsing files");
 
         let tx_clone = self.tx.clone();

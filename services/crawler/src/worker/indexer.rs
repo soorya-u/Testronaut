@@ -39,6 +39,8 @@ pub async fn index_repository(payload: QueuePayload) -> Result<(), Box<dyn Error
     let mut snippet_stream = parser.run();
 
     while let Some(snippet) = snippet_stream.next().await {
+        debug!("sending new stream snippet: {:?}", snippet);
+
         if let Err(err) = tx.send(snippet).await {
             error!("Failed to send snippet: {}", err);
             break;

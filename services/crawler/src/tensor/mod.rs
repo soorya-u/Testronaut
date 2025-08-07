@@ -17,7 +17,7 @@ pub struct TensorConn {
 
 impl TensorConn {
     pub async fn new() -> Result<Self, Box<dyn Error>> {
-        let url_env = env::var("TOKEN_SERVICE_URL").unwrap();
+        let url_env = env::var("TENSOR_SERVICE_URL").unwrap();
 
         let client = TensorClient::connect(url_env).await?;
 
