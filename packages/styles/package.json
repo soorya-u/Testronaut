@@ -1,0 +1,12 @@
+{
+  "name": "testro-package-styles",
+  "version": "1.0.0",
+  "description": "",
+  "devDependencies": {
+    "tailwindcss": "^4",
+    "tw-animate-css": "^1.3.6"
+  },
+  "keywords": [],
+  "author": "",
+  "packageManager": "pnpm@10.11.1"
+}
