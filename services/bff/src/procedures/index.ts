@@ -1,8 +1,8 @@
-import { router as proxyRouter } from "~/packages/api/trpc/router";
-import { publicContract } from "~/packages/api/contracts";
+import { router as routerBuilder } from "~/packages/api/trpc/router";
+import type { AppRouter } from "~/packages/api/_routes";
 
-export const router = proxyRouter({
-  public: {
-    healthz: publicContract.healthz.query(() => "asdasd"),
-  },
+import { publicRouter } from "./public";
+
+export const router: AppRouter = routerBuilder({
+  public: publicRouter,
 });

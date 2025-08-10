@@ -1,25 +1,13 @@
 {
-  // "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "Node",
     "strict": true,
-    "verbatimModuleSyntax": true,
-    "skipLibCheck": true,
-     "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true,
-    "types": ["node"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx",
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "~/packages/api/*": ["../../packages/api/*"],
-    },
-    "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx",
-    "outDir": "./dist"
+      "~/packages/api/*": ["../../packages/api/*"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules"]

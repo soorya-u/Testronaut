@@ -2,9 +2,9 @@ import { cors } from "hono/cors";
 
 import { origin } from "@/config/env";
 import { Hono } from "hono";
-import type { THonoApp } from "@/types/context";
+import type { IHonoContext } from "~/packages/api/types/context";
 
-export const corsMiddleware = new Hono<THonoApp>();
+export const corsMiddleware = new Hono<IHonoContext>();
 
 corsMiddleware.use(
   cors({

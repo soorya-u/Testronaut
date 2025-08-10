@@ -1,3 +1,1 @@
-export const getHeathz = () => {
-  return "";
-};
+export const getHeathz = () => "Service is Healthy!";

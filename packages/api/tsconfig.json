@@ -3,9 +3,8 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Node",
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"]
+      "~/packages/auth/*": ["../packages/auth/*"]
     }
   },
   "exclude": ["node_modules"]

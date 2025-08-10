@@ -1,19 +1,19 @@
 import { auth } from "@/auth";
-import type { THonoApp } from "@/types/context";
+import type { IHonoContext } from"~/packages/api/types/context";
 import { Hono } from "hono";
 
-export const authMiddleware = new Hono<THonoApp>();
+export const authMiddleware = new Hono<IHonoContext>();
 
-authMiddleware.use("*", async (c, next) => {
+authMiddleware.use(async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
   if (!session) {
     c.set("user", null);
     c.set("session", null);
-    return next();
+    return await next();
   }
 
   c.set("user", session.user);
   c.set("session", session.session);
-  return next();
+  return await next();
 });
