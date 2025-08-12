@@ -7,7 +7,7 @@ use tokio::sync::mpsc::Receiver;
 use tokio_stream::StreamExt;
 use tokio_stream::{wrappers::ReceiverStream, Stream};
 use tonic::transport::Channel;
-use tracing::debug;
+use tracing::{debug, error};
 
 use crate::models::snippet::Snippet;
 
@@ -28,23 +28,22 @@ impl TensorConn {
         let mut stream = ReceiverStream::new(rx);
 
         stream! {
+            while let Some(snippet) = stream.next().await {
+                
+                let content = snippet.snippet_content;
+                
+                let metadata = Some(Metadata {
+                    name: Some(snippet.snippet_name),
+                    r#type: Some(snippet.snippet_type),
+                    start_line: Some(snippet.start_line_number as u64),
+                    end_line: Some(snippet.end_line_number as u64),
+                    extension: Some(snippet.snippet_extension)
+                });
 
-          while let Some(snippet) = stream.next().await {
+                debug!("streaming a new chunk to tensor service");
 
-            let content = snippet.snippet_content;
-
-            let metadata = Some(Metadata {
-              name: Some(snippet.snippet_name),
-              r#type: Some(snippet.snippet_type),
-              start_line: Some(snippet.start_line_number as u64),
-              end_line: Some(snippet.end_line_number as u64),
-              extension: Some(snippet.snippet_extension)
-            });
-
-
-            yield Chunk { content, metadata };
-
-          }
+                yield Chunk { content, metadata };
+            }
         }
     }
 
@@ -56,14 +55,20 @@ impl TensorConn {
         let response = self.client.upsert_chunks(streams).await;
 
         match response {
-            Ok(_) => Ok(()),
+            Ok(_) => {
+                debug!("completed streaming snippet chunks");
+                Ok(())
+            }
             // TODO: Add Proper Logging
-            Err(e) => Err(format!(
-                "unable to upsert chunks. Code: {}, Message: {}",
-                e.code(),
-                e.message()
-            )
-            .into()),
+            Err(e) => {
+                error!("something went wrong while streaming: {:?}", e.message());
+                Err(format!(
+                    "unable to upsert chunks. Code: {}, Message: {}",
+                    e.code(),
+                    e.message()
+                )
+                .into())
+            }
         }
     }
 }

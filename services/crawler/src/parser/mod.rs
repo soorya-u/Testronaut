@@ -12,20 +12,11 @@ use tracing::{debug, error};
 use tree_sitter::Parser;
 
 const MAX_FILE_SIZE: u64 = 1_000_000;
-const ALLOWED_EXTS: [&str; 5] = ["py", "ts", "js", "jsx", "tsx"];
+const ALLOWED_EXTS: [&str; 6] = ["py", "ts", "js", "jsx", "tsx", "go"];
 
-pub struct CodeParser {
-    tx: mpsc::Sender<PathBuf>,
-    rx: mpsc::Receiver<PathBuf>,
-    clone_path: PathBuf,
-}
+pub struct CodeParser;
 
 impl CodeParser {
-    pub fn new(clone_path: PathBuf) -> Self {
-        let (tx, rx) = mpsc::channel::<PathBuf>(128);
-        Self { tx, rx, clone_path }
-    }
-
     fn crawl_repo(tx: mpsc::Sender<PathBuf>, clone_path: PathBuf) {
         let walker = WalkBuilder::new(&clone_path).standard_filters(true).build();
 
@@ -41,10 +32,12 @@ impl CodeParser {
         }
     }
 
-    fn parse_files_stream(self) -> Pin<Box<dyn Stream<Item = Snippet> + Send>> {
+    fn parse_files_stream(
+        rx: mpsc::Receiver<PathBuf>,
+    ) -> Pin<Box<dyn Stream<Item = Snippet> + Send>> {
         Box::pin(stream! {
             let mut parser = Parser::new();
-            let mut stream = ReceiverStream::new(self.rx);
+            let mut stream = ReceiverStream::new(rx);
 
             while let Some(path) = stream.next().await {
 
@@ -100,26 +93,26 @@ impl CodeParser {
 
                 let snippets = extract_snippets(&root_node, content.as_bytes(), ext).await;
 
-                debug!("extracted snippets {:?}", snippets);
 
                 for snippet in snippets {
                     yield snippet;
                 }
             }
+
+            debug!("extracted all the snippets");
         })
     }
 
-    pub fn run(self) -> Pin<Box<dyn Stream<Item = Snippet> + Send>> {
+    pub fn run(clone_path: PathBuf) -> Pin<Box<dyn Stream<Item = Snippet> + Send>> {
+        let (tx, rx) = mpsc::channel::<PathBuf>(128);
+
         debug!("started parsing files");
 
-        let tx_clone = self.tx.clone();
-        let clone_path = self.clone_path.clone();
-
         tokio::task::spawn_blocking(move || {
-            Self::crawl_repo(tx_clone, clone_path);
+            Self::crawl_repo(tx, clone_path);
         });
 
-        let snippet_stream = self.parse_files_stream();
+        let snippet_stream = Self::parse_files_stream(rx);
 
         snippet_stream
     }

@@ -11,7 +11,7 @@ from testro_tensor.services.database import DatabaseService
 from testro_tensor.generated import Chunk
 from testro_tensor.constants.metadata import metadata_fields
 
-logger = logging.getLogger(__name__)
+log = logging.getLogger(__name__)
 
 
 class ChunkConsumer:
@@ -40,14 +40,19 @@ class ChunkConsumer:
                     self.queue.get(), timeout=self.queue_timeout_seconds
                 )
 
+                log.debug(f"recieved item from queue: {item.metadata.name}")
+
                 batch.append(item)
+                log.debug("item appended to batch")
 
                 if len(batch) >= self.batch_size:
+                    log.debug("batch size requirement met. processing the batch")
                     await self._process_batch(batch=batch)
                     batch.clear()
 
             except asyncio.TimeoutError:
                 if batch:
+                    log.debug(f"processing the remaining batch of length: {len(batch)}")
                     await self._process_batch(batch=batch)
                     batch.clear()
 
@@ -68,5 +73,7 @@ class ChunkConsumer:
                 metadata={"content": content, **metadata_dict},
             )
             points.append(point)
+
+        log.debug(f"appended {len(points)} points to qdrant")
 
         await self.db.upsert(points=points)

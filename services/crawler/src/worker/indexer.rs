@@ -34,12 +34,17 @@ pub async fn index_repository(payload: QueuePayload) -> Result<(), Box<dyn Error
 
     let clone_path = cloner.path.clone();
 
-    let parser = CodeParser::new(clone_path);
+    let tensor_handler = tokio::spawn(async move {
+        let mut tensor_client = TensorConn::new().await.unwrap();
+        if let Err(e) = tensor_client.stream(rx).await {
+            error!("unexpected error occured while streaming: {:?}", e)
+        }
+    });
 
-    let mut snippet_stream = parser.run();
+    let mut snippet_stream = CodeParser::run(clone_path);
 
     while let Some(snippet) = snippet_stream.next().await {
-        debug!("sending new stream snippet: {:?}", snippet);
+        debug!("sending new stream snippet: {:?}", &snippet.snippet_name);
 
         if let Err(err) = tx.send(snippet).await {
             error!("Failed to send snippet: {}", err);
@@ -47,7 +52,9 @@ pub async fn index_repository(payload: QueuePayload) -> Result<(), Box<dyn Error
         }
     }
 
-    let mut tensor_client = TensorConn::new().await?;
+    drop(tx);
 
-    tensor_client.stream(rx).await
+    tensor_handler.await?;
+
+    Ok(())
 }
