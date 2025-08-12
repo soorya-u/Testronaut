@@ -38,6 +38,7 @@ class TensorService(TensorServicer):
         log.debug("recieved upsert request")
 
         async for request in request_iterator:
+            log.debug(f"snippet request recieved: {request.metadata.name}")
             await self.queue.put(request)
 
         log.debug("completed upsert request")

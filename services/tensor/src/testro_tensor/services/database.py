@@ -1,8 +1,11 @@
+import logging
 from typing import Any
 from urllib.parse import urlparse
 from qdrant_client.async_qdrant_client import AsyncQdrantClient as QdrantClient
 from qdrant_client.http.exceptions import UnexpectedResponse
 from qdrant_client.http.models import VectorParams, Distance, PointStruct
+
+log = logging.getLogger(__name__)
 
 
 class DatabaseService:
@@ -28,10 +31,13 @@ class DatabaseService:
         self.vector_size = vector_size
 
     async def upsert(self, points: list[PointStruct]):
-        await self.client.upsert(
-            collection_name=self.collection_name,
-            points=points,
-        )
+        try:
+            await self.client.upsert(
+                collection_name=self.collection_name,
+                points=points,
+            )
+        except Exception as e:
+            log.debug(f"unable to upsert to qdrant db: {e}")
 
     async def search_chunks(self, query: Any, limit: int) -> list[dict[str, Any]]:
         points = await self.client.search(
