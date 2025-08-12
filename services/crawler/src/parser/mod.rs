@@ -12,7 +12,7 @@ use tracing::{debug, error};
 use tree_sitter::Parser;
 
 const MAX_FILE_SIZE: u64 = 1_000_000;
-const ALLOWED_EXTS: [&str; 6] = ["py", "ts", "js", "jsx", "tsx", "go"];
+const ALLOWED_EXTS: [&str; 5] = ["py", "ts", "js", "jsx", "tsx"];
 
 pub struct CodeParser;
 
