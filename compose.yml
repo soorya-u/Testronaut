@@ -145,9 +145,13 @@ services:
 
 volumes:
   postgres_data:
+    name: testronaut-postgres-data
   redis_data:
+    name: testronaut-redis-data
   qdrant_data:
+    name: testronaut-qdrant-data
   hf_model_cache:
+    name: testronaut-huggingface-data
 
 networks:
   app-network:
